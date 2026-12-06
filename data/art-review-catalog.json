@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "status": "awaiting_art_review",
+  "summary": "Inventory of existing Starbeard illustrations, comics, and character designs ready for Roshi's review and selection into crisp coloring line-art pages.",
+  "total_collections": 14,
+  "total_source_images": 18759,
+  "collections": [
+    {
+      "id": "starbeards-library-storybook-illustrations",
+      "title": "Starbeard's Library \u2014 Core Storybook Illustrations",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\assets",
+      "file_count": 68,
+      "sample_files": [
+        "book-doughnut-cover.png",
+        "book-moonlit-blossom-cover.png",
+        "book-pluto-labyrinth-cover.png",
+        "book-sock-caper-cover.png",
+        "book-starwater-cover.png",
+        "celestial-isles.png",
+        "cosmic-cafe.png",
+        "cover.png",
+        "doughnut-arrival.png",
+        "doughnut-course.png",
+        "doughnut-homeward.png",
+        "doughnut-horizons.png",
+        "doughnut-map.png",
+        "doughnut-rescue.png",
+        "home-base-treasures.png",
+        "home.png",
+        "launch.png",
+        "luma-bloom.png"
+      ],
+      "notes": "Covers and full-bleed storybook scenes across Three Little Planets, Doughnut Planet, Starwater, Moonlit Blossom, Sock Caper, and Pluto's Luminous Labyrinth."
+    },
+    {
+      "id": "assets-prism-galaxy",
+      "title": "Prism Galaxy \u2014 The Runaway Cup (Storybook Art)",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\assets\\prism-galaxy",
+      "file_count": 25,
+      "sample_files": [
+        "cover.png",
+        "page-01.png",
+        "page-02.png",
+        "page-03.png",
+        "page-04.png",
+        "page-05.png",
+        "page-06.png",
+        "page-07.png",
+        "page-08.png",
+        "page-09.png",
+        "page-10.png",
+        "page-11.png"
+      ],
+      "notes": "Clean storybook chapter/page illustrations ready for coloring line-art selection."
+    },
+    {
+      "id": "assets-admiral-pigeon-origins",
+      "title": "Admiral Pigeon Origins (Storybook Art)",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\assets\\admiral-pigeon-origins",
+      "file_count": 39,
+      "sample_files": [
+        "book-1/chapter-01.png",
+        "book-1/chapter-02.png",
+        "book-1/chapter-03.png",
+        "book-1/chapter-04.png",
+        "book-1/chapter-05.png",
+        "book-1/chapter-06.png",
+        "book-1/chapter-07.png",
+        "book-1/chapter-08.png",
+        "book-1/chapter-09.png",
+        "book-1/chapter-10.png",
+        "book-1/chapter-11.png",
+        "book-1/chapter-12.png"
+      ],
+      "notes": "Clean storybook chapter/page illustrations ready for coloring line-art selection."
+    },
+    {
+      "id": "comic-admiral-pigeons-poop-deck",
+      "title": "Comic \u2014 Admiral Pigeons Poop Deck",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\admiral-pigeons-poop-deck",
+      "file_count": 282,
+      "clean_candidate_count": 280,
+      "sample_files": [
+        "art/ch01-01.png",
+        "art/ch01-02.png",
+        "art/ch02-01.png",
+        "art/ch02-02.png",
+        "art/ch03-01.png",
+        "art/ch03-02.png",
+        "art/ch04-01.png",
+        "art/ch04-02.png",
+        "art/ch05-01.png",
+        "art/ch05-02.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-doughnut-planet-map",
+      "title": "Comic \u2014 Doughnut Planet Map",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\doughnut-planet-map",
+      "file_count": 68,
+      "clean_candidate_count": 61,
+      "sample_files": [
+        "art/00-cover.png",
+        "art/01.png",
+        "art/02.png",
+        "art/03.png",
+        "art/04.png",
+        "art/05-candidate.png",
+        "art/05.png",
+        "art/06-candidate.png",
+        "art/06-finished-coat.png",
+        "art/06.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-great-galactic-sock-caper",
+      "title": "Comic \u2014 Great Galactic Sock Caper",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\great-galactic-sock-caper",
+      "file_count": 81,
+      "clean_candidate_count": 74,
+      "sample_files": [
+        "pages/00-cover.png",
+        "pages/01.png",
+        "pages/02.png",
+        "pages/03.png",
+        "pages/04.png",
+        "pages/05.png",
+        "pages/06.png",
+        "pages/07.png",
+        "pages/08.png",
+        "pages/09.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-little-pigeon-great-stone-wall",
+      "title": "Comic \u2014 Little Pigeon Great Stone Wall",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\little-pigeon-great-stone-wall",
+      "file_count": 149,
+      "clean_candidate_count": 149,
+      "sample_files": [
+        "art/chapter-01-panel-03.png",
+        "art/chapter-01.png",
+        "art/chapter-02-corrected.png",
+        "art/chapter-02.png",
+        "art/chapter-03.png",
+        "art/chapter-04-panel-05.png",
+        "art/chapter-04-panel-08.png",
+        "art/chapter-04.png",
+        "art/chapter-05.png",
+        "art/chapter-06.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-moonlit-blossom-planet",
+      "title": "Comic \u2014 Moonlit Blossom Planet",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\moonlit-blossom-planet",
+      "file_count": 91,
+      "clean_candidate_count": 91,
+      "sample_files": [
+        "art/back-cover.png",
+        "art/cover.png",
+        "art/page-01.png",
+        "art/page-02.png",
+        "art/page-03.png",
+        "art/page-04.png",
+        "art/page-05.png",
+        "art/page-06.png",
+        "art/page-07.png",
+        "art/page-08.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-pigeon-beyond-the-sky",
+      "title": "Comic \u2014 Pigeon Beyond The Sky",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\pigeon-beyond-the-sky",
+      "file_count": 187,
+      "clean_candidate_count": 186,
+      "sample_files": [
+        "art/back-cover.png",
+        "art/ch08-p01.png",
+        "art/ch08-p02-initial.png",
+        "art/ch08-p02.png",
+        "art/ch08-p03-initial.png",
+        "art/ch08-p03.png",
+        "art/ch08-p04-initial.png",
+        "art/ch08-p04.png",
+        "art/cover.png",
+        "chapters-01-04/ch01-p01.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-pluto-luminous-labyrinth",
+      "title": "Comic \u2014 Pluto Luminous Labyrinth",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\pluto-luminous-labyrinth",
+      "file_count": 106,
+      "clean_candidate_count": 88,
+      "sample_files": [
+        "art/back-cover.png",
+        "art/cover.png",
+        "art/page-01.png",
+        "art/page-02.png",
+        "art/page-03.png",
+        "art/page-04.png",
+        "art/page-05.png",
+        "art/page-06.png",
+        "art/page-07.png",
+        "art/page-08.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-runaway-cup",
+      "title": "Comic \u2014 Runaway Cup",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\runaway-cup",
+      "file_count": 75,
+      "clean_candidate_count": 67,
+      "sample_files": [
+        "front-cover.png",
+        "pages/page-01.png",
+        "pages/page-02.png",
+        "pages/page-03.png",
+        "pages/page-04.png",
+        "pages/page-05.png",
+        "pages/page-06.png",
+        "pages/page-07.png",
+        "pages/page-08.png",
+        "pages/page-09.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-starwater",
+      "title": "Comic \u2014 Starwater",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\starwater",
+      "file_count": 42,
+      "clean_candidate_count": 42,
+      "sample_files": [
+        "pages/00-cover.png",
+        "pages/01-prepare-final.png",
+        "pages/01-prepare.png",
+        "pages/02-search.png",
+        "pages/03-spade-final.png",
+        "pages/03-spade.png",
+        "pages/04-dig-final.png",
+        "pages/04-dig.png",
+        "pages/05-bottle.png",
+        "pages/06-guesses.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "comic-three-little-planets",
+      "title": "Comic \u2014 Three Little Planets",
+      "source_repo": "RIAEvangelist/starbeards-library",
+      "local_dir": "C:\\Users\\codex\\Documents\\ChatGPT\\JuJu's Grand Adventures\\output\\comics\\three-little-planets",
+      "file_count": 68,
+      "clean_candidate_count": 68,
+      "sample_files": [
+        "art/back-cover.png",
+        "art/comic-01.png",
+        "art/comic-02-corrected.png",
+        "art/comic-02.png",
+        "art/comic-03.png",
+        "art/comic-04.png",
+        "art/comic-05-corrected.png",
+        "art/comic-05.png",
+        "art/comic-06-corrected.png",
+        "art/comic-06.png"
+      ],
+      "notes": "Comic pages & art panels from Starbeard's Library."
+    },
+    {
+      "id": "dress-up-game-starbound-closet",
+      "title": "Juliet's Starbound Closet \u2014 Character Sprites & Outfits",
+      "source_repo": "Dress Up Game Android (local)",
+      "local_dir": "C:\\Users\\codex\\Documents\\Dress Up Game Android",
+      "file_count": 17478,
+      "sample_files": [
+        "artifacts/asset-pipeline-smoke/input/beard_starbeard.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/captain_starbeard_everyday_adventure_body_master_v1.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/captain_starbeard_everyday_adventure_full_source_v1_clean_alpha.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/captain_starbeard_everyday_adventure_full_source_v1_raw_checkerboard.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/captain_starbeard_everyday_adventure_registered_full_reference_v1.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/masks/captain_starbeard_everyday_adventure_costume_mask_v1.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/masks/captain_starbeard_everyday_adventure_costume_mask_v2.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/masks/captain_starbeard_everyday_adventure_head_removal_mask_registered_v1.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/masks/captain_starbeard_everyday_adventure_head_removal_mask_source_v1.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/masks/captain_starbeard_everyday_adventure_skin_mask_v1.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/masks/captain_starbeard_everyday_adventure_skin_mask_v2.png",
+        "artifacts/generated-art/captain-starbeard-cohesive-outfits-v1/00_everyday_adventure/review-sheet-v1.png"
+      ],
+      "notes": "10 canon character designs and outfit variations (Juliet, Captain Starbeard, Otto, Uni, etc.)."
+    }
+  ]
+}

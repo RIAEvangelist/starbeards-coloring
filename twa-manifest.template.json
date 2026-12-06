@@ -1,0 +1,40 @@
+{
+  "packageId": "com.thewizardnexus.starbeardscoloring",
+  "host": "starbeards-coloring.thewizardnexus.com",
+  "name": "Starbeard's Coloring Studio",
+  "launcherName": "Starbeard Color",
+  "display": "standalone",
+  "themeColor": "#050C23",
+  "themeColorDark": "#050C23",
+  "navigationColor": "#050C23",
+  "navigationColorDark": "#050C23",
+  "navigationDividerColor": "#1A254B",
+  "backgroundColor": "#050C23",
+  "enableNotifications": false,
+  "startUrl": "/index.html",
+  "iconUrl": "https://starbeards-coloring.thewizardnexus.com/assets/icons/icon-512.png",
+  "maskableIconUrl": "https://starbeards-coloring.thewizardnexus.com/assets/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "starbeards-coloring"
+  },
+  "appVersionName": "0.1.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://starbeards-coloring.thewizardnexus.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    },
+    "locationDelegation": {
+      "enabled": false
+    }
+  },
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "orientation": "default",
+  "fingerprints": []
+}

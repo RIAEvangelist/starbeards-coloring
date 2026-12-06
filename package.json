@@ -1,0 +1,19 @@
+{
+  "name": "starbeards-coloring",
+  "displayName": "Starbeard's Coloring Studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first, privacy-first children's coloring PWA set in Captain Starbeard, Juliet, and Uni's cosmic storybook world — with Starbeard textures, sparkling glitter, DBOPFS on-device storage, and Google Play TWA packaging.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RIAEvangelist/starbeards-coloring.git"
+  },
+  "license": "SEE LICENSE IN README.md",
+  "scripts": {
+    "dev": "python -m http.server 8787 --bind 127.0.0.1",
+    "dev:node": "npx --yes serve -l tcp://127.0.0.1:8787 .",
+    "twa:init": "npx @bubblewrap/cli init --manifest https://starbeards-coloring.thewizardnexus.com/manifest.webmanifest",
+    "twa:build": "npx @bubblewrap/cli build"
+  }
+}

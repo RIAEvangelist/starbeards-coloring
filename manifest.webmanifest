@@ -1,0 +1,42 @@
+{
+  "id": "/?source=pwa",
+  "name": "Starbeard's Coloring Studio",
+  "short_name": "Starbeard Color",
+  "description": "A cozy, 100% private offline coloring studio for kids featuring Juliet, Uni, and Captain Starbeard — with storybook colors, cosmic textures, and sparkling glitter saved strictly on your device.",
+  "lang": "en-US",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050c23",
+  "theme_color": "#050c23",
+  "categories": ["kids", "education", "entertainment", "games"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

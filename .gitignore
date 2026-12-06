@@ -1,0 +1,12 @@
+/node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
+*.log
+*.keystore
+*.jks
+signing.properties
+.bubblewrap/
+app-release-bundle.aab
+app-release-signed.apk

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050c23">
+    <meta name="arcane-app-id" content="starbeards-coloring">
+    <meta name="description" content="A cozy, 100% private offline coloring studio for kids set in Captain Starbeard, Juliet, and Uni's storybook universe — with normal colors, Starbeard textures, sparkling glitter, and DBOPFS on-device saving.">
+    <title>Starbeard’s Coloring Studio — Juliet, Uni &amp; Captain Starbeard</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+    <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+    <div class="cosmos-stars" aria-hidden="true"></div>
+
+    <!-- ==================== GALLERY / HOME VIEW ==================== -->
+    <main id="gallery-view" class="gallery-view">
+        <header class="masthead">
+            <div class="masthead-brand">
+                <img src="./assets/icons/icon.svg" alt="" width="56" height="56" class="brand-emblem" aria-hidden="true">
+                <div>
+                    <p class="eyebrow">Juliet’s Grand Adventures · Companion Studio</p>
+                    <h1>Starbeard’s Coloring Studio</h1>
+                </div>
+            </div>
+            <div class="masthead-actions">
+                <button type="button" id="btn-parent-home" class="pill-btn pill-gold">
+                    <span aria-hidden="true">🛡</span>
+                    <span>Parents &amp; Teachers</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="hero-card" aria-labelledby="hero-heading">
+            <div class="hero-copy">
+                <h2 id="hero-heading">Color the stars with Juliet, Uni &amp; Captain Starbeard</h2>
+                <p>
+                    Tap to fill or paint with storybook colors, cosmic textures, and sparkling glitter.
+                    Every drawing and badge stays <strong>100% private on this device</strong> in a local sandbox —
+                    never uploaded, zero ads, zero accounts.
+                </p>
+                <div class="privacy-ribbon" role="note">
+                    <span class="privacy-dot" aria-hidden="true"></span>
+                    <span id="stat-storage-badge">DBOPFS Local Sandbox Active · 0 Uploads</span>
+                </div>
+            </div>
+
+            <div class="stats-panel" aria-label="Local creative progress">
+                <div class="stat-tile">
+                    <span class="stat-value" id="stat-pages-count">0</span>
+                    <span class="stat-label">Saved Pages</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-value" id="stat-sparkles-count">0</span>
+                    <span class="stat-label">Glitter &amp; Textures</span>
+                </div>
+                <div class="badges-wrap">
+                    <p class="eyebrow">Starbeard Explorer Badges</p>
+                    <ul id="badges-list" class="badges-list"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="catalog-section" aria-labelledby="pages-heading">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Ready to color offline</p>
+                    <h2 id="pages-heading">Choose a Starbeard Coloring Page</h2>
+                </div>
+                <p class="catalog-note">Starter collection active · Full Starbeard Library &amp; Comics art catalog queued for curation</p>
+            </div>
+            <div id="page-grid" class="page-grid"></div>
+        </section>
+
+        <footer class="site-footer">
+            <p>
+                Made for creating together, offline and ad-free. Nothing your child creates ever leaves this device.
+            </p>
+        </footer>
+    </main>
+
+    <!-- ==================== COLORING STUDIO VIEW ==================== -->
+    <section id="studio-view" class="studio-view" hidden aria-label="Coloring studio">
+        <header class="studio-bar">
+            <button type="button" id="btn-back-gallery" class="pill-btn">
+                <span aria-hidden="true">←</span>
+                <span>All Pages</span>
+            </button>
+
+            <div class="studio-title-wrap">
+                <p id="studio-page-book" class="eyebrow"></p>
+                <h1 id="studio-page-title">Coloring Page</h1>
+            </div>
+
+            <div class="studio-bar-actions" role="toolbar" focusgroup="toolbar wrap" aria-label="Canvas actions" aria-controls="coloring-canvas">
+                <div role="group" aria-label="History">
+                    <button type="button" id="btn-undo" class="icon-action-btn" aria-label="Undo" title="Undo" aria-disabled="true">
+                        <span aria-hidden="true">↶</span>
+                        <span class="btn-text">Undo</span>
+                    </button>
+                    <button type="button" id="btn-redo" class="icon-action-btn" aria-label="Redo" title="Redo" aria-disabled="true">
+                        <span aria-hidden="true">↷</span>
+                        <span class="btn-text">Redo</span>
+                    </button>
+                </div>
+                <span role="separator" aria-orientation="vertical"></span>
+                <div role="group" aria-label="Save and reset">
+                    <button type="button" id="btn-save-artwork" class="icon-action-btn is-accent" aria-label="Save to device gallery" title="Save to device gallery">
+                        <span aria-hidden="true">★</span>
+                        <span class="btn-text">Save</span>
+                    </button>
+                    <button type="button" id="btn-download-png" class="icon-action-btn" aria-label="Download PNG image" title="Download PNG">
+                        <span aria-hidden="true">⬇</span>
+                        <span class="btn-text">PNG</span>
+                    </button>
+                    <button type="button" id="btn-clear-page" class="icon-action-btn" aria-label="Clear page" title="Start fresh">
+                        <span aria-hidden="true">✦</span>
+                        <span class="btn-text">Clear</span>
+                    </button>
+                </div>
+                <span role="separator" aria-orientation="vertical"></span>
+                <button type="button" id="btn-parent-studio" class="icon-action-btn" aria-label="Parents and Teachers privacy settings" title="Parents & Teachers">
+                    <span aria-hidden="true">🛡</span>
+                    <span class="btn-text">Grown-Ups</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="studio-workspace">
+            <!-- Left Tool Rail -->
+            <aside class="tool-rail" aria-label="Drawing tools">
+                <div class="tool-toolbar" role="toolbar" focusgroup="toolbar wrap block" aria-orientation="vertical" aria-label="Coloring tools" aria-controls="coloring-canvas">
+                    <div role="group" aria-label="Brush type" class="tool-group">
+                        <button type="button" class="tool-btn" data-tool="fill" aria-pressed="true" aria-label="Magic Fill bucket" title="Magic Fill — tap inside any shape">
+                            <span class="tool-emoji" aria-hidden="true">🪣</span>
+                            <span>Fill</span>
+                        </button>
+                        <button type="button" class="tool-btn" data-tool="brush" aria-pressed="false" aria-label="Smooth Brush" title="Smooth Paint Brush">
+                            <span class="tool-emoji" aria-hidden="true">🖌</span>
+                            <span>Brush</span>
+                        </button>
+                        <button type="button" class="tool-btn" data-tool="crayon" aria-pressed="false" aria-label="Storybook Crayon" title="Storybook Crayon">
+                            <span class="tool-emoji" aria-hidden="true">🖍</span>
+                            <span>Crayon</span>
+                        </button>
+                        <button type="button" class="tool-btn" data-tool="glitter" aria-pressed="false" aria-label="Glitter Wand" title="Sparkling Glitter Wand">
+                            <span class="tool-emoji" aria-hidden="true">✨</span>
+                            <span>Glitter</span>
+                        </button>
+                        <button type="button" class="tool-btn" data-tool="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser (never erases outlines)">
+                            <span class="tool-emoji" aria-hidden="true">🧽</span>
+                            <span>Eraser</span>
+                        </button>
+                    </div>
+
+                    <span role="separator" aria-orientation="horizontal"></span>
+
+                    <div id="brush-size-group" role="group" aria-label="Brush size" class="size-group"></div>
+                </div>
+            </aside>
+
+            <!-- Center Canvas Paper Stage -->
+            <div class="canvas-stage">
+                <div class="paper-frame">
+                    <canvas id="coloring-canvas" aria-label="Interactive Starbeard coloring canvas"></canvas>
+                    <canvas id="lineart-canvas" aria-hidden="true"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Palette Dock (Colors / Glitter / Textures) -->
+            <aside class="palette-dock" aria-label="Color, Glitter, and Texture Palette">
+                <div class="active-swatch-banner">
+                    <span id="active-swatch-chip" class="active-swatch-chip" aria-hidden="true"></span>
+                    <div class="active-swatch-meta">
+                        <span class="eyebrow">Active</span>
+                        <strong id="active-swatch-name">Starlight Gold</strong>
+                    </div>
+                </div>
+
+                <div class="palette-mode-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Palette category">
+                    <button type="button" class="mode-tab" data-swatch-mode="normal" aria-pressed="true">Colors</button>
+                    <button type="button" class="mode-tab" data-swatch-mode="glitter" aria-pressed="false">✨ Glitter</button>
+                    <button type="button" class="mode-tab" data-swatch-mode="texture" aria-pressed="false">❖ Textures</button>
+                </div>
+
+                <div id="swatch-grid" class="swatch-grid" role="group" aria-label="Color swatches"></div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- Live region outside toolbars for accessible announcements -->
+    <p id="studio-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+    <!-- ==================== CLEAR PAGE DIALOG ==================== -->
+    <dialog id="clear-page-dialog" closedby="any" aria-labelledby="clear-page-title">
+        <h1 id="clear-page-title">Start this page fresh?</h1>
+        <p>This clears the colors on the current page back to clean paper. Your other saved pages stay safe.</p>
+        <form method="dialog" class="dialog-actions">
+            <button type="submit" value="cancel" class="pill-btn" autofocus>Keep My Art</button>
+            <button type="submit" value="clear" class="pill-btn pill-coral">Clear Page</button>
+        </form>
+    </dialog>
+
+    <!-- ==================== PARENT & TEACHER GATE DIALOG ==================== -->
+    <dialog id="parent-gate-dialog" closedby="any" aria-labelledby="parent-gate-title">
+        <h1 id="parent-gate-title">Parents &amp; Teachers Gate</h1>
+        <p class="dialog-dek">
+            A quick grown-up check keeps classroom settings, privacy details, and local storage tools safely tucked away from little taps.
+        </p>
+        <form id="parent-gate-form" class="gate-form">
+            <label for="parent-gate-answer" id="parent-gate-prompt" class="gate-prompt">Grown-up check:</label>
+            <input id="parent-gate-answer" type="number" inputmode="numeric" autocomplete="off" required autofocus>
+            <p id="parent-gate-error" class="gate-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button type="submit" value="cancel" class="pill-btn" formnovalidate>Cancel</button>
+                <button type="submit" value="unlock" class="pill-btn pill-gold">Open Hub</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ==================== PARENT & TEACHER PRIVACY HUB DIALOG ==================== -->
+    <dialog id="parent-hub-dialog" closedby="any" aria-labelledby="parent-hub-title" class="hub-dialog">
+        <div class="hub-header">
+            <div>
+                <p class="eyebrow">Privacy-First · Offline-First · Families Ready</p>
+                <h1 id="parent-hub-title">Parents &amp; Teachers Hub</h1>
+            </div>
+            <form method="dialog">
+                <button type="submit" class="pill-btn" aria-label="Close Parents and Teachers Hub" autofocus>Close</button>
+            </form>
+        </div>
+
+        <div class="hub-body">
+            <section class="privacy-pledge-card" aria-labelledby="privacy-pledge-heading">
+                <h2 id="privacy-pledge-heading">Our Zero-Upload Privacy Promise</h2>
+                <p>
+                    <strong>None of your child’s personal information, drawings, colors, or activity stats are ever uploaded anywhere.</strong>
+                    Everything stays strictly local on this device inside a private, browser-sandboxed filesystem
+                    (<strong>DBOPFS / Origin Private File System</strong>) designed to protect children at home and in the classroom.
+                </p>
+                <ul class="pledge-list">
+                    <li><strong>Zero uploads &amp; zero cloud storage:</strong> Artwork and stats never leave this device unless a grown-up explicitly clicks Download PNG or Export JSON.</li>
+                    <li><strong>Zero ads, trackers, or third-party analytics:</strong> No ad SDKs, no behavioral profiling, no external font or script trackers.</li>
+                    <li><strong>Zero accounts or personal profiles:</strong> No name, email, age, photo, location, or microphone/camera access is ever requested.</li>
+                    <li><strong>Works 100% offline:</strong> Runs smoothly on airplanes, tablets, and classroom devices with Wi-Fi turned completely off.</li>
+                </ul>
+            </section>
+
+            <section class="hub-card" aria-labelledby="dbopfs-diag-heading">
+                <h2 id="dbopfs-diag-heading">Live On-Device Sandbox &amp; DBOPFS Status</h2>
+                <dl class="diag-grid">
+                    <div>
+                        <dt>Storage Engine</dt>
+                        <dd id="diag-engine">Checking…</dd>
+                    </div>
+                    <div>
+                        <dt>Sandboxed Scope</dt>
+                        <dd><code id="diag-scope">/apps/starbeards-coloring</code></dd>
+                    </div>
+                    <div>
+                        <dt>Local Storage Footprint</dt>
+                        <dd id="diag-usage">Checking…</dd>
+                    </div>
+                    <div>
+                        <dt>Saved Drawings</dt>
+                        <dd id="diag-saved">0</dd>
+                    </div>
+                    <div>
+                        <dt>Network Telemetry</dt>
+                        <dd id="diag-uploads">0 bytes uploaded</dd>
+                    </div>
+                    <div>
+                        <dt>Creative Activity (Local Only)</dt>
+                        <dd id="diag-activity">—</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="hub-card" aria-labelledby="classroom-settings-heading">
+                <h2 id="classroom-settings-heading">Classroom &amp; Accessibility Preferences</h2>
+                <div class="settings-list">
+                    <label class="setting-row">
+                        <input type="checkbox" id="setting-high-contrast">
+                        <span>
+                            <strong>High-Contrast Coloring Outlines</strong>
+                            <small>Bolder black edges for easier visibility on tablets and bright classrooms.</small>
+                        </span>
+                    </label>
+                    <label class="setting-row">
+                        <input type="checkbox" id="setting-large-controls">
+                        <span>
+                            <strong>Extra-Large Touch Targets</strong>
+                            <small>Increases tool and swatch buttons for younger artists and accessibility needs.</small>
+                        </span>
+                    </label>
+                    <label class="setting-row">
+                        <input type="checkbox" id="setting-reduced-motion">
+                        <span>
+                            <strong>Calm / Reduced Motion</strong>
+                            <small>Disables decorative sparkles and motion transitions.</small>
+                        </span>
+                    </label>
+                    <label class="setting-row">
+                        <input type="checkbox" id="setting-sound">
+                        <span>
+                            <strong>Gentle Local Chimes</strong>
+                            <small>Soft synthesized notes on fills and saves (zero external audio downloads).</small>
+                        </span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="hub-card" aria-labelledby="art-catalog-heading">
+                <h2 id="art-catalog-heading">Starbeard Art Collection Status</h2>
+                <p id="parent-art-catalog-summary">Loading art catalog status…</p>
+            </section>
+
+            <section class="hub-card hub-danger" aria-labelledby="local-data-controls-heading">
+                <h2 id="local-data-controls-heading">On-Device Data Controls</h2>
+                <p>Export a local summary JSON for classroom portfolios, or permanently erase all saved drawings and stats stored on this device.</p>
+                <div class="dialog-actions">
+                    <button type="button" id="btn-export-local-stats" class="pill-btn">Export Local Stats JSON</button>
+                    <button type="button" id="btn-request-clear-local" class="pill-btn pill-coral">Erase All On-Device Data</button>
+                </div>
+            </section>
+        </div>
+    </dialog>
+
+    <!-- ==================== CONFIRM CLEAR ALL LOCAL DATA DIALOG ==================== -->
+    <dialog id="clear-local-data-dialog" closedby="closerequest" aria-labelledby="clear-local-title">
+        <h1 id="clear-local-title">Erase all local drawings &amp; stats?</h1>
+        <p>This permanently deletes every saved coloring page, badge, and preference inside this device’s DBOPFS sandbox. This cannot be undone.</p>
+        <form method="dialog" class="dialog-actions">
+            <button type="submit" value="cancel" class="pill-btn" autofocus>Cancel</button>
+            <button type="submit" value="confirm-clear" class="pill-btn pill-coral">Yes, Erase Local Data</button>
+        </form>
+    </dialog>
+
+    <script type="module" src="./src/app.js"></script>
+</body>
+</html>
