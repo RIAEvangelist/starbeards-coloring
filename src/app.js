@@ -1,7 +1,9 @@
-// Starbeard's Coloring — Native Mobile PWA Controller (Concepts A + B + C synthesis)
+// Starbeard's Coloring — Native Mobile PWA Controller
+// Starling Academy tools, Starwater Crystal Glitter Jars, 30 canon Starbeard pages,
+// DBOPFS on-device saving, and one-tap Save Photo / Download PNG!
 
 import { NORMAL_COLORS, GLITTER_SWATCHES, TEXTURE_SWATCHES, getTextureTile } from './palettes.js';
-import { COLORING_PAGES } from './pages.js';
+import { COLORING_PAGES, loadLineArtImage, CANVAS_WIDTH, CANVAS_HEIGHT } from './pages.js';
 import { ColoringEngine } from './coloring-engine.js';
 import { LocalColoringStore } from './storage.js';
 import { createParentHub } from './parent-hub.js';
@@ -63,38 +65,70 @@ function installToolbarFocusgroupFallback() {
     }
 }
 
-// Starwater crystal jar SVG icon for Glitter Jars (Concept B)
-function glitterJarSvg(swatch) {
-    const c1 = swatch.tones[0] || swatch.base;
-    const c2 = swatch.tones[1] || '#ffffff';
-    const c3 = swatch.tones[2] || swatch.base;
-    const gradId = `jar-${swatch.id}`;
-    return `
-        <svg viewBox="0 0 36 42" width="32" height="36" aria-hidden="true">
-            <defs>
-                <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="${c1}"/>
-                    <stop offset="50%" stop-color="${c2}"/>
-                    <stop offset="100%" stop-color="${c3}"/>
-                </linearGradient>
-            </defs>
-            <polygon points="18,2 23,6 20,10 16,10 13,6" fill="#ffd36b" stroke="#fff3c4" stroke-width="1"/>
-            <rect x="14" y="10" width="8" height="4" rx="1.5" fill="#d7e4ff" stroke="#ffffff" stroke-width="0.8"/>
-            <rect x="7" y="14" width="22" height="24" rx="7" fill="url(#${gradId})" stroke="rgba(255,255,255,0.75)" stroke-width="1.6"/>
-            <path d="M11 19v13" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="21" cy="22" r="1.7" fill="#ffffff"/>
-            <circle cx="16" cy="29" r="1.4" fill="#fff9c4"/>
-            <circle cx="23" cy="31" r="1.2" fill="#ffffff"/>
-        </svg>
-    `;
-}
-
 const texturePreviewCache = new Map();
 function getTexturePreviewUrl(swatch) {
     if (!texturePreviewCache.has(swatch.id)) {
         texturePreviewCache.set(swatch.id, getTextureTile(swatch).toDataURL('image/png'));
     }
     return texturePreviewCache.get(swatch.id);
+}
+
+// Save Photo / Download PNG helper:
+// Uses native mobile Share Sheet ("Save to Photos") when supported, falling back to direct PNG download.
+async function savePhotoToDevice(dataUrl, filename, title) {
+    try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], filename, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            await navigator.share({
+                title: `Starbeard's Coloring — ${title}`,
+                files: [file]
+            });
+            return 'shared';
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        return 'downloaded';
+    } catch (err) {
+        if (err?.name === 'AbortError') return 'cancelled';
+        // Fallback direct dataUrl download
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        a.click();
+        return 'downloaded';
+    }
+}
+
+// Composite a full-res 960x1280 PNG from a saved DBOPFS record directly from the Book Shelf
+async function buildFullResPhotoFromSaved(page, savedRecord) {
+    const out = document.createElement('canvas');
+    out.width = CANVAS_WIDTH;
+    out.height = CANVAS_HEIGHT;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#fffdf8';
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    if (savedRecord?.colorDataUrl) {
+        await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => { ctx.drawImage(img, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT); resolve(); };
+            img.onerror = resolve;
+            img.src = savedRecord.colorDataUrl;
+        });
+    }
+    const lineImg = await loadLineArtImage(page.src);
+    ctx.drawImage(lineImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    return out.toDataURL('image/png');
 }
 
 let audioCtx = null;
@@ -129,6 +163,17 @@ async function boot() {
     installToolbarFocusgroupFallback();
 
     const statusLive = document.querySelector('#studio-status');
+    const studioToast = document.querySelector('#studio-toast');
+    let toastTimer = null;
+
+    const showToast = (msg) => {
+        if (!studioToast) return;
+        studioToast.textContent = msg;
+        studioToast.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { studioToast.hidden = true; }, 2100);
+    };
+
     const announce = (msg) => {
         statusLive.textContent = '';
         requestAnimationFrame(() => { statusLive.textContent = msg; });
@@ -164,6 +209,7 @@ async function boot() {
     const refPeekImg = document.querySelector('#ref-peek-img');
     const btnCloseRef = document.querySelector('#btn-close-ref');
     const btnSave = document.querySelector('#btn-save-artwork');
+    const btnSavePhoto = document.querySelector('#btn-save-photo');
     const btnMoreActions = document.querySelector('#btn-more-actions');
     const btnZenToggle = document.querySelector('#btn-zen-toggle');
     const btnRestoreTray = document.querySelector('#btn-restore-tray');
@@ -191,10 +237,14 @@ async function boot() {
     let currentPage = COLORING_PAGES[0];
     let currentSwatchMode = 'normal';
     let selectedNormal = NORMAL_COLORS[0];
-    let selectedGlitter = GLITTER_SWATCHES[1]; // Uni Rainbow Dust default
-    let selectedTexture = TEXTURE_SWATCHES[0]; // Juliet's Star Coat default
+    let selectedGlitter = GLITTER_SWATCHES[1];
+    let selectedTexture = TEXTURE_SWATCHES[0];
     let saveTimer = null;
     let sessionStartedAt = 0;
+
+    // Sync total page count badge on "All" tab
+    const allTab = shelfTabs.find((t) => t.dataset.filter === 'all');
+    if (allTab) allTab.textContent = `All ${COLORING_PAGES.length}`;
 
     function applySettings(settings) {
         document.documentElement.classList.toggle('large-controls', Boolean(settings.largeControls));
@@ -244,7 +294,20 @@ async function boot() {
             playGentleChime('save', store.settings.soundEnabled);
             btnSave.classList.add('is-saved-flash');
             setTimeout(() => btnSave.classList.remove('is-saved-flash'), 650);
+            showToast('★ Saved to My Art!');
             announce(`Saved "${currentPage.title}" on this device.`);
+        }
+    }
+
+    async function handleStudioSavePhoto() {
+        if (!currentPage) return;
+        await persistCurrentPage(false);
+        const fullUrl = engine.exportCompositeDataUrl(1);
+        const result = await savePhotoToDevice(fullUrl, `starbeard-${currentPage.id}.png`, currentPage.title);
+        if (result !== 'cancelled') {
+            playGentleChime('save', store.settings.soundEnabled);
+            showToast(result === 'shared' ? '✓ Photo Ready to Save!' : '⬇ Photo Downloaded!');
+            announce(`Saved photo of ${currentPage.title}.`);
         }
     }
 
@@ -285,7 +348,7 @@ async function boot() {
 
         const filtered = COLORING_PAGES.filter((page) => {
             if (activeFilter === 'saved') return Boolean(store.artworksIndex[page.id]);
-            if (activeFilter === 'adventures' || activeFilter === 'ships') return page.category === activeFilter;
+            if (activeFilter !== 'all') return page.category === activeFilter;
             return true;
         });
 
@@ -293,27 +356,31 @@ async function boot() {
         if (filtered.length === 0) {
             const empty = document.createElement('div');
             empty.className = 'empty-shelf';
-            empty.innerHTML = `<p>No saved drawings yet — tap any Starbeard page in <strong>All Pages</strong> to start coloring!</p>`;
+            empty.innerHTML = `<p>No saved drawings yet — tap any Starbeard page in <strong>All ${COLORING_PAGES.length}</strong> to start coloring!</p>`;
             frag.append(empty);
         } else {
             for (const page of filtered) {
                 const saved = store.artworksIndex[page.id];
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = saved ? 'page-card is-saved' : 'page-card';
-                btn.dataset.openPage = page.id;
+                const card = document.createElement('div');
+                card.className = saved ? 'page-card is-saved' : 'page-card';
+                card.setAttribute('role', 'button');
+                card.tabIndex = 0;
+                card.dataset.openPage = page.id;
 
                 const imgSrc = saved?.thumbDataUrl || page.src;
-                btn.innerHTML = `
+                card.innerHTML = `
                     <div class="page-card-art">
                         <img src="${imgSrc}" alt="${page.title} coloring page" loading="lazy">
                         ${saved ? '<span class="saved-star-pill">★ Saved</span>' : ''}
                     </div>
                     <div class="page-card-caption">
                         <strong>${page.title}</strong>
+                        ${saved ? `<button type="button" class="card-download-btn" data-download-page="${page.id}" aria-label="Save photo of ${page.title}" title="Save Photo / Download PNG">
+                            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+                        </button>` : ''}
                     </div>
                 `;
-                frag.append(btn);
+                frag.append(card);
             }
         }
         pageGrid.replaceChildren(frag);
@@ -401,7 +468,7 @@ async function boot() {
                 btn.setAttribute('title', item.name);
                 btn.setAttribute('aria-pressed', item.id === active.id ? 'true' : 'false');
                 const shortName = item.name.replace(/\s+(Glitter|Shimmer|Sparkle|Dust)$/i, '');
-                btn.innerHTML = `${glitterJarSvg(item)}<span>${shortName}</span>`;
+                btn.innerHTML = `<img src="./assets/ui/jar-${item.id}.png" alt="" width="42" height="42" class="glitter-jar-img" aria-hidden="true"><span>${shortName}</span>`;
                 btn.addEventListener('click', () => {
                     selectedGlitter = item;
                     if (engine.tool === 'eraser') selectTool('fill');
@@ -486,7 +553,7 @@ async function boot() {
         btnRestoreTray.hidden = !enabled;
     }
 
-    // Event wiring
+    // Shelf interactions (including direct Save Photo button on saved cards!)
     shelfTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
             activeFilter = tab.dataset.filter;
@@ -495,9 +562,34 @@ async function boot() {
         });
     });
 
-    pageGrid.addEventListener('click', (event) => {
+    pageGrid.addEventListener('click', async (event) => {
+        const dlBtn = event.target.closest('[data-download-page]');
+        if (dlBtn) {
+            event.stopPropagation();
+            const pid = dlBtn.dataset.downloadPage;
+            const page = COLORING_PAGES.find((p) => p.id === pid);
+            if (!page) return;
+            const rec = await store.loadArtwork(pid);
+            const fullUrl = await buildFullResPhotoFromSaved(page, rec);
+            const result = await savePhotoToDevice(fullUrl, `starbeard-${page.id}.png`, page.title);
+            if (result !== 'cancelled') {
+                playGentleChime('save', store.settings.soundEnabled);
+                announce(`Saved photo of ${page.title}.`);
+            }
+            return;
+        }
         const card = event.target.closest('[data-open-page]');
         if (card) openPage(card.dataset.openPage);
+    });
+
+    pageGrid.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            const card = event.target.closest('[data-open-page]');
+            if (card && !event.target.closest('button')) {
+                event.preventDefault();
+                openPage(card.dataset.openPage);
+            }
+        }
     });
 
     btnBack.addEventListener('click', () => returnToShelf());
@@ -540,6 +632,7 @@ async function boot() {
     });
 
     btnSave.addEventListener('click', () => persistCurrentPage(true));
+    btnSavePhoto.addEventListener('click', () => handleStudioSavePhoto());
 
     btnZenToggle.addEventListener('click', () => {
         setZenMode(!studioView.classList.contains('is-zen'));
@@ -578,15 +671,9 @@ async function boot() {
 
     pageActionsDialog.addEventListener('close', () => { pageActionsDialog.returnValue = ''; });
 
-    btnDownloadPng.addEventListener('click', () => {
+    btnDownloadPng.addEventListener('click', async () => {
         pageActionsDialog.close();
-        const url = engine.exportCompositeDataUrl(1);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `starbeard-${currentPage.id}.png`;
-        a.click();
-        playGentleChime('save', store.settings.soundEnabled);
-        announce('Downloaded PNG image.');
+        await handleStudioSavePhoto();
     });
 
     btnClearPage.addEventListener('click', () => {

@@ -1,36 +1,37 @@
-// Offline-first Service Worker for Starbeard's Coloring Studio PWA / Play Store TWA.
-// Strictly caches local same-origin app assets only — zero external telemetry or fetches.
+// Offline-first Service Worker for Starbeard's Coloring PWA / Play Store TWA.
+// Network-first for code assets (instant updates when online, offline fallback),
+// cache-first for static coloring pages & Starling Academy UI art.
 
-const CACHE_NAME = 'starbeards-coloring-v0.3.0';
+const CACHE_NAME = 'starbeards-coloring-v0.4.0';
 
 const PRECACHE_ASSETS = [
     './',
     './index.html',
     './manifest.webmanifest',
-    './styles/app.css?v=3',
+    './styles/app.css?v=4',
     './src/app.js',
     './src/coloring-engine.js',
     './src/pages.js',
     './src/palettes.js',
     './src/parent-hub.js',
     './src/storage.js',
-    './data/art-review-catalog.json',
-    './assets/icons/icon.svg',
     './assets/icons/icon-192.png',
     './assets/icons/icon-512.png',
     './assets/icons/icon-maskable-512.png',
-    './assets/pages/01-three-little-planets.png',
-    './assets/pages/02-starwater-discovery.png',
-    './assets/pages/03-doughnut-planet-voyage.png',
-    './assets/pages/04-moonlit-blossom-planet.png',
-    './assets/pages/05-pluto-luminous-labyrinth.png',
-    './assets/pages/06-galactic-sock-caper.png',
-    './assets/pages/refs/01-three-little-planets-ref.jpg',
-    './assets/pages/refs/02-starwater-discovery-ref.jpg',
-    './assets/pages/refs/03-doughnut-planet-voyage-ref.jpg',
-    './assets/pages/refs/04-moonlit-blossom-planet-ref.jpg',
-    './assets/pages/refs/05-pluto-luminous-labyrinth-ref.jpg',
-    './assets/pages/refs/06-galactic-sock-caper-ref.jpg',
+    './assets/ui/starbeard-compass.png',
+    './assets/ui/tool-fill.png',
+    './assets/ui/tool-brush.png',
+    './assets/ui/tool-crayon.png',
+    './assets/ui/tool-glitter.png',
+    './assets/ui/tool-eraser.png',
+    './assets/ui/jar-glitter-starlight-gold.png',
+    './assets/ui/jar-glitter-uni-rainbow.png',
+    './assets/ui/jar-glitter-starwater.png',
+    './assets/ui/jar-glitter-moonlit-amethyst.png',
+    './assets/ui/jar-glitter-juliet-ruby.png',
+    './assets/ui/jar-glitter-blossom-rose.png',
+    './assets/ui/jar-glitter-nebula-emerald.png',
+    './assets/ui/jar-glitter-cosmic-sapphire.png',
     './vendor/dbopfs/arcane/modules/DBOPFS.js',
     './vendor/dbopfs/arcane/modules/AppDataScope.js',
     './vendor/dbopfs/arcane/modules/DBOPFSWorker.js',
@@ -60,8 +61,6 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
 
-    // Network-first for HTML/CSS/JS so updates land immediately while staying 100% offline-capable;
-    // Cache-first for static image assets.
     const isCodeAsset = url.pathname.endsWith('.html') || url.pathname.endsWith('.css') || url.pathname.endsWith('.js') || url.pathname === '/';
     if (isCodeAsset) {
         event.respondWith(

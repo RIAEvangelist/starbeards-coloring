@@ -134,8 +134,8 @@ button {
 
 .brand-compass {
     flex-shrink: 0;
-    border-radius: 50%;
-    box-shadow: 0 0 16px rgba(255, 211, 107, 0.35);
+    object-fit: contain;
+    filter: drop-shadow(0 2px 10px rgba(255, 211, 107, 0.42));
 }
 
 .app-brand h1 {
@@ -274,16 +274,36 @@ html.reduced-motion .page-card { transition: none; }
     flex: 1;
     display: flex;
     align-items: center;
-    padding: 0.52rem 0.68rem 0.58rem;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.48rem 0.58rem 0.54rem;
     background: linear-gradient(180deg, #121f4e, #0b1436);
     color: var(--ink);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 211, 107, 0.16);
 }
 
 .page-card-caption strong {
     display: block;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     line-height: 1.2;
+}
+
+.card-download-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(79, 215, 201, 0.55);
+    background: rgba(16, 48, 66, 0.85);
+    color: #9ef3ea;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.card-download-btn:active {
+    transform: scale(0.92);
 }
 
 .empty-shelf {
@@ -462,8 +482,8 @@ html.reduced-motion .page-card { transition: none; }
 }
 
 .float-btn {
-    min-width: 38px;
-    min-height: 38px;
+    min-width: 34px;
+    min-height: 36px;
     border-radius: 999px;
     border: 1px solid transparent;
     background: transparent;
@@ -471,7 +491,11 @@ html.reduced-motion .page-card { transition: none; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 0.4rem;
+    padding: 0 0.34rem;
+}
+
+.float-btn.is-teal {
+    color: #7eece2;
 }
 
 .float-btn[aria-disabled="true"] {
@@ -562,6 +586,25 @@ html.reduced-motion .page-card { transition: none; }
 
 #coloring-canvas { cursor: crosshair; }
 #lineart-canvas { pointer-events: none; }
+
+/* Subtle Visual Toast */
+.studio-toast {
+    position: absolute;
+    top: calc(3.9rem + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 24;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold);
+    background: rgba(11, 22, 58, 0.94);
+    color: var(--gold-bright);
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    white-space: nowrap;
+}
 
 /* Optional Storybook Inspiration Peek Card */
 .ref-peek-card {
@@ -671,22 +714,32 @@ html.reduced-motion .page-card { transition: none; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.14rem;
-    padding: 0.34rem 0.15rem;
-    min-height: 50px;
-    border-radius: 14px;
-    border: 1.5px solid rgba(255, 255, 255, 0.1);
-    background: rgba(8, 15, 42, 0.72);
-    font-size: 0.7rem;
+    gap: 0.1rem;
+    padding: 0.28rem 0.12rem 0.26rem;
+    min-height: 58px;
+    border-radius: 15px;
+    border: 1.5px solid rgba(255, 211, 107, 0.18);
+    background: linear-gradient(180deg, rgba(16, 28, 70, 0.84), rgba(7, 14, 38, 0.92));
+    font-size: 0.69rem;
     font-weight: 750;
     color: var(--ink-soft);
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tool-art-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.48));
 }
 
 .art-tool-btn[aria-pressed="true"] {
     border-color: var(--gold);
-    background: linear-gradient(180deg, rgba(255, 211, 107, 0.28), rgba(255, 174, 66, 0.14));
+    background: radial-gradient(circle at 50% 35%, rgba(255, 211, 107, 0.28), rgba(22, 42, 92, 0.92));
     color: var(--gold-bright);
-    box-shadow: 0 0 16px rgba(255, 211, 107, 0.28);
+    box-shadow: 0 0 18px rgba(255, 211, 107, 0.34), inset 0 0 0 1px rgba(255, 232, 161, 0.25);
+    transform: translateY(-2px);
 }
 
 /* Row 2: Mode Tabs + Size Dots + Expand */
@@ -866,34 +919,42 @@ html.reduced-motion .page-card { transition: none; }
     transform: translateY(-2px) scale(1.06);
 }
 
-/* Starwater Glitter Jar Swatch (Concept B!) */
+/* Painted Starwater Crystal Glitter Jar Swatch */
 .glitter-jar-btn {
     flex-shrink: 0;
-    width: 54px;
-    min-height: 58px;
+    width: 58px;
+    min-height: 64px;
     border-radius: 16px;
-    border: 1.5px solid rgba(255, 255, 255, 0.14);
-    background: rgba(6, 13, 38, 0.78);
+    border: 1.5px solid rgba(255, 211, 107, 0.2);
+    background: linear-gradient(180deg, rgba(16, 28, 70, 0.85), rgba(6, 13, 38, 0.94));
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 4px 2px;
+    padding: 3px 2px 4px;
+}
+
+.glitter-jar-img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.5));
 }
 
 .glitter-jar-btn[aria-pressed="true"] {
     border-color: var(--gold);
-    background: rgba(255, 211, 107, 0.2);
-    box-shadow: 0 0 16px rgba(255, 211, 107, 0.38);
+    background: radial-gradient(circle at 50% 40%, rgba(255, 211, 107, 0.28), rgba(14, 28, 70, 0.94));
+    box-shadow: 0 0 16px rgba(255, 211, 107, 0.42);
     transform: translateY(-2px);
 }
 
 .glitter-jar-btn span {
     font-size: 0.62rem;
-    font-weight: 700;
+    font-weight: 750;
     color: var(--ink-soft);
-    max-width: 50px;
+    max-width: 54px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1007,6 +1068,12 @@ dialog h1 {
     background: rgba(18, 30, 74, 0.78);
     font-weight: 700;
     font-size: 0.94rem;
+}
+
+.sheet-row-btn.is-primary {
+    border-color: rgba(79, 215, 201, 0.55);
+    background: rgba(18, 56, 74, 0.85);
+    color: #b7fbf3;
 }
 
 .sheet-row-btn.is-danger {

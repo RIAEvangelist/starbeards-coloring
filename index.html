@@ -7,12 +7,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="arcane-app-id" content="starbeards-coloring">
-    <meta name="description" content="Starbeard's Coloring — a 100% offline, private mobile coloring app for kids featuring Juliet, Uni, and Captain Starbeard.">
+    <meta name="description" content="Starbeard's Coloring — 30 illustrated coloring pages from Juliet, Uni, Captain Starbeard, Starling Academy & Admiral Pigeon, with Starwater Glitter Jars, textures, and 100% private DBOPFS on-device saving.">
     <title>Starbeard’s Coloring</title>
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+    <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
-    <link rel="stylesheet" href="./styles/app.css?v=3">
+    <link rel="stylesheet" href="./styles/app.css?v=4">
 </head>
 <body>
     <div class="cosmos-stars" aria-hidden="true"></div>
@@ -21,7 +21,7 @@
     <main id="shelf-view" class="app-shell shelf-view">
         <header class="app-top-bar">
             <div class="app-brand">
-                <img src="./assets/icons/icon.svg" alt="" width="40" height="40" class="brand-compass" aria-hidden="true">
+                <img src="./assets/ui/starbeard-compass.png" alt="" width="44" height="44" class="brand-compass" aria-hidden="true">
                 <h1>Starbeard’s Coloring</h1>
             </div>
             <button type="button" id="btn-parent-home" class="shield-icon-btn" aria-label="Parents and Teachers Privacy Hub" title="Parents & Teachers">
@@ -34,9 +34,11 @@
         </header>
 
         <nav class="shelf-tabs" aria-label="Coloring book sections">
-            <button type="button" class="shelf-tab" data-filter="all" aria-pressed="true">All Pages</button>
-            <button type="button" class="shelf-tab" data-filter="adventures" aria-pressed="false">Adventures</button>
-            <button type="button" class="shelf-tab" data-filter="ships" aria-pressed="false">Cosmic Ships</button>
+            <button type="button" class="shelf-tab" data-filter="all" aria-pressed="true">All 30</button>
+            <button type="button" class="shelf-tab" data-filter="adventures" aria-pressed="false">Juliet &amp; Uni</button>
+            <button type="button" class="shelf-tab" data-filter="academy" aria-pressed="false">Starling Academy</button>
+            <button type="button" class="shelf-tab" data-filter="pigeon" aria-pressed="false">Admiral Pigeon</button>
+            <button type="button" class="shelf-tab" data-filter="worlds" aria-pressed="false">Cosmic Worlds</button>
             <button type="button" class="shelf-tab" data-filter="saved" aria-pressed="false">My Art</button>
             <button type="button" class="shelf-tab" data-filter="badges" aria-pressed="false">Badges</button>
         </nav>
@@ -84,29 +86,33 @@
 
                 <div role="group" aria-label="History" class="pill-group">
                     <button type="button" id="btn-undo" class="float-btn" aria-label="Undo" title="Undo" aria-disabled="true">
-                        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                     </button>
                     <button type="button" id="btn-redo" class="float-btn" aria-label="Redo" title="Redo" aria-disabled="true">
-                        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
                     </button>
                 </div>
 
-                <button type="button" id="btn-zoom-pill" class="zoom-pill-btn" aria-label="Zoom level — tap to toggle or reset zoom" title="Tap to zoom / reset">100%</button>
+                <button type="button" id="btn-zoom-pill" class="zoom-pill-btn" aria-label="Zoom level — tap to zoom or reset" title="Tap to zoom / reset">100%</button>
 
                 <button type="button" id="btn-ref-peek" class="float-btn" aria-pressed="false" aria-label="Peek at original Starbeard storybook art" title="Storybook Peek">
-                    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s3-2 10-2 10 2 10 2v13s-3-2-10-2-10 2-10 2V6z"/><path d="M12 4v13"/></svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s3-2 10-2 10 2 10 2v13s-3-2-10-2-10 2-10 2V6z"/><path d="M12 4v13"/></svg>
                 </button>
 
-                <button type="button" id="btn-save-artwork" class="float-btn is-gold" aria-label="Save drawing to device" title="Save">
-                    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>
+                <button type="button" id="btn-save-artwork" class="float-btn is-gold" aria-label="Save drawing to gallery" title="Save to Gallery">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>
                 </button>
 
-                <button type="button" id="btn-more-actions" class="float-btn" aria-label="More page options" title="Export or Clear">
-                    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                <button type="button" id="btn-save-photo" class="float-btn is-teal" aria-label="Save Photo or Download PNG" title="Save Photo / Download PNG">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+                </button>
+
+                <button type="button" id="btn-more-actions" class="float-btn" aria-label="More page options" title="Clear or Parents Hub">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
                 </button>
 
                 <button type="button" id="btn-zen-toggle" class="float-btn" aria-pressed="false" aria-label="Hide art tray for full screen coloring" title="Focus mode">
-                    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
             </div>
         </header>
@@ -119,6 +125,9 @@
                     <canvas id="lineart-canvas" aria-hidden="true"></canvas>
                 </div>
             </div>
+
+            <!-- Subtle Visual Toast Banner (e.g. "Saved Photo!" / "Saved to Gallery!") -->
+            <div id="studio-toast" class="studio-toast" hidden aria-hidden="true"></div>
 
             <!-- Optional Storybook Inspiration Peek Overlay -->
             <aside id="ref-peek-card" class="ref-peek-card" hidden aria-label="Original Starbeard storybook artwork reference">
@@ -133,52 +142,32 @@
             </button>
         </div>
 
-        <!-- Tactile Stitched Bottom Art Tray (Thumb-Zone First) -->
+        <!-- Tactile Starbeard & Starling Academy Brass-Trimmed Bottom Art Tray -->
         <aside id="art-tray" class="art-tray" aria-label="Coloring tools and palette">
-            <!-- Row 1: 5 Custom Tactile Art Tool Icons -->
-            <div class="tool-row" role="toolbar" focusgroup="toolbar wrap" aria-label="Drawing tools" aria-controls="coloring-canvas">
-                <button type="button" class="art-tool-btn" data-tool="fill" aria-pressed="true" aria-label="Magic Fill bucket">
-                    <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-                        <path d="M8 17l10-10 10 10-8.5 8.5a3 3 0 0 1-4.2 0L8 17z" fill="#c7d8ff" stroke="#182652" stroke-width="2" stroke-linejoin="round"/>
-                        <path d="M14 11l-3-3" stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round"/>
-                        <path d="M27.5 18.5c2.2 2.4 3.5 4.8 3.5 6.8a3.5 3.5 0 1 1-7 0c0-2 1.3-4.4 3.5-6.8z" fill="#ffd36b" stroke="#8a5a10" stroke-width="1.5"/>
-                    </svg>
+            <!-- Row 1: 5 Painted Starling Academy Brass & Golden-Circuit Tools -->
+            <div class="tool-row" role="toolbar" focusgroup="toolbar wrap" aria-label="Starling Academy drawing tools" aria-controls="coloring-canvas">
+                <button type="button" class="art-tool-btn" data-tool="fill" aria-pressed="true" aria-label="Academy Paint Pot Fill">
+                    <img src="./assets/ui/tool-fill.png" alt="" width="36" height="36" class="tool-art-img" aria-hidden="true">
                     <span>Fill</span>
                 </button>
 
-                <button type="button" class="art-tool-btn" data-tool="brush" aria-pressed="false" aria-label="Paint Brush">
-                    <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-                        <path d="M26 6l4 4-13 13-4-4L26 6z" fill="#d98c5f" stroke="#5c3118" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M13 19l4 4-2.5 2.5-4-4L13 19z" fill="#ffd36b" stroke="#5c3118" stroke-width="1.5"/>
-                        <path d="M10.5 21.5c-3 .5-4.8 3-4.5 6.5 3.5.3 6-1.5 6.5-4.5l-2-2z" fill="#4fd7c9" stroke="#14585c" stroke-width="1.6"/>
-                    </svg>
+                <button type="button" class="art-tool-btn" data-tool="brush" aria-pressed="false" aria-label="Academy Star Brush">
+                    <img src="./assets/ui/tool-brush.png" alt="" width="36" height="36" class="tool-art-img" aria-hidden="true">
                     <span>Brush</span>
                 </button>
 
-                <button type="button" class="art-tool-btn" data-tool="crayon" aria-pressed="false" aria-label="Storybook Crayon">
-                    <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-                        <path d="M22 6l8 8-14 14-8-8L22 6z" fill="#ff8574" stroke="#6e231c" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M19 9l8 8M12 16l8 8" stroke="#fff3e0" stroke-width="2"/>
-                        <path d="M8 20l8 8-7.5 2.5L5.5 27.5 8 20z" fill="#e85258" stroke="#6e231c" stroke-width="1.6" stroke-linejoin="round"/>
-                    </svg>
+                <button type="button" class="art-tool-btn" data-tool="crayon" aria-pressed="false" aria-label="Academy Prism Crayon">
+                    <img src="./assets/ui/tool-crayon.png" alt="" width="36" height="36" class="tool-art-img" aria-hidden="true">
                     <span>Crayon</span>
                 </button>
 
-                <button type="button" class="art-tool-btn" data-tool="glitter" aria-pressed="false" aria-label="Glitter Wand">
-                    <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-                        <path d="M7 29L20 16" stroke="#c1b0ff" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M23 5l2.2 5.2 5.8.6-4.3 3.8 1.3 5.6-5-3-5 3 1.3-5.6-4.3-3.8 5.8-.6L23 5z" fill="#ffd36b" stroke="#8c5a0b" stroke-width="1.5" stroke-linejoin="round"/>
-                        <circle cx="11" cy="12" r="1.8" fill="#fff6bd"/>
-                        <circle cx="29" cy="24" r="1.6" fill="#9ee7d2"/>
-                    </svg>
+                <button type="button" class="art-tool-btn" data-tool="glitter" aria-pressed="false" aria-label="Academy Glitter Wand">
+                    <img src="./assets/ui/tool-glitter.png" alt="" width="36" height="36" class="tool-art-img" aria-hidden="true">
                     <span>Glitter</span>
                 </button>
 
-                <button type="button" class="art-tool-btn" data-tool="eraser" aria-pressed="false" aria-label="Eraser">
-                    <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-                        <path d="M17 9l11 11-7 7a3 3 0 0 1-4.2 0L8 18.2a3 3 0 0 1 0-4.2L17 9z" fill="#ff9ac2" stroke="#6b2546" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M17 9l11 11-4.5 4.5-11-11L17 9z" fill="#7ac8ff" stroke="#1e4473" stroke-width="1.6" stroke-linejoin="round"/>
-                    </svg>
+                <button type="button" class="art-tool-btn" data-tool="eraser" aria-pressed="false" aria-label="Academy Crystal Eraser">
+                    <img src="./assets/ui/tool-eraser.png" alt="" width="36" height="36" class="tool-art-img" aria-hidden="true">
                     <span>Eraser</span>
                 </button>
             </div>
@@ -199,7 +188,7 @@
                 </div>
             </div>
 
-            <!-- Expanded Drawer Header (only visible when expanded) -->
+            <!-- Expanded Drawer Header -->
             <div id="expanded-palette-bar" class="expanded-palette-bar" hidden>
                 <div class="active-swatch-pill">
                     <span id="active-swatch-chip" class="active-swatch-chip" aria-hidden="true"></span>
@@ -211,7 +200,7 @@
                 </label>
             </div>
 
-            <!-- Row 3: Swipeable Single-Row Pod Ribbon (turns into full grid when expanded!) -->
+            <!-- Row 3: Swipeable Swatch Ribbon -->
             <div id="swatch-ribbon" class="swatch-ribbon" role="group" aria-label="Swatches"></div>
         </aside>
     </section>
@@ -224,8 +213,8 @@
         <h1 id="page-actions-title">Page Options</h1>
         <p id="page-actions-subtitle" class="sheet-subtitle"></p>
         <div class="sheet-action-stack">
-            <button type="button" id="btn-download-png" class="sheet-row-btn" autofocus>
-                <span>Download PNG to Device</span>
+            <button type="button" id="btn-download-png" class="sheet-row-btn is-primary" autofocus>
+                <span>Save Photo / Download PNG</span>
                 <span aria-hidden="true">⬇</span>
             </button>
             <button type="button" id="btn-parent-studio" class="sheet-row-btn">
@@ -269,7 +258,7 @@
         </form>
     </dialog>
 
-    <!-- ==================== PARENTS & TEACHERS PRIVACY SHEET (CONCEPT C) ==================== -->
+    <!-- ==================== PARENTS & TEACHERS PRIVACY SHEET ==================== -->
     <dialog id="parent-hub-dialog" class="sheet-dialog hub-sheet" closedby="any" aria-labelledby="parent-hub-title">
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="hub-top">
