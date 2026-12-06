@@ -1,9 +1,7 @@
-// Parent & Teacher Gate + Privacy Hub + Live DBOPFS Inspector.
-// Follows Google Play Families Policy: grown-up gate before settings/export/reset,
-// zero external links or tracking, crystal-clear local-only sandbox proof.
+// Parents & Teachers Gate + Concept C Native Privacy Sheet + Live DBOPFS Meter.
 
 function formatBytes(bytes) {
-    if (bytes === null || bytes === undefined) return 'Private on-device storage';
+    if (bytes === null || bytes === undefined) return 'Local OPFS';
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -27,13 +25,11 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
     const hubDialog = document.querySelector('#parent-hub-dialog');
     const clearConfirmDialog = document.querySelector('#clear-local-data-dialog');
 
-    const diagEngine = document.querySelector('#diag-engine');
     const diagScope = document.querySelector('#diag-scope');
-    const diagUsage = document.querySelector('#diag-usage');
-    const diagSaved = document.querySelector('#diag-saved');
-    const diagUploads = document.querySelector('#diag-uploads');
+    const diagMeterFill = document.querySelector('#diag-meter-fill');
+    const diagSummaryLine = document.querySelector('#diag-summary-line');
+    const diagEngineLine = document.querySelector('#diag-engine-line');
     const diagActivity = document.querySelector('#diag-activity');
-    const artCatalogSummary = document.querySelector('#parent-art-catalog-summary');
 
     const chkContrast = document.querySelector('#setting-high-contrast');
     const chkLarge = document.querySelector('#setting-large-controls');
@@ -46,8 +42,8 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
     let expectedAnswer = 12;
 
     function newChallenge() {
-        const a = 4 + Math.floor(Math.random() * 6); // 4..9
-        const b = 3 + Math.floor(Math.random() * 6); // 3..8
+        const a = 4 + Math.floor(Math.random() * 6);
+        const b = 3 + Math.floor(Math.random() * 6);
         expectedAnswer = a + b;
         gatePrompt.textContent = `Grown-up check: What is ${a} + ${b}?`;
         gateInput.value = '';
@@ -62,29 +58,18 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
 
     async function refreshHub() {
         const diag = await store.getDiagnostics();
-        diagEngine.textContent = diag.engine;
         diagScope.textContent = diag.storagePath;
-        diagUsage.textContent = diag.usageBytes !== null
-            ? `${formatBytes(diag.usageBytes)} used locally`
-            : 'Sandboxed in browser OPFS';
-        diagSaved.textContent = `${diag.savedPagesCount} saved artwork${diag.savedPagesCount === 1 ? '' : 's'}`;
-        diagUploads.textContent = '0 bytes uploaded · 0 ads · 0 trackers · 0 cloud accounts';
-        diagActivity.textContent = `${store.stats.totalFills} magic fills · ${store.stats.totalStrokes} brush strokes · ${store.stats.glitterUses} glitter sparkles · ${store.stats.textureUses} textures · ${formatDuration(store.stats.secondsColored)} creative time`;
+        diagSummaryLine.textContent = `Saved locally: ${diag.savedPagesCount} artwork${diag.savedPagesCount === 1 ? '' : 's'} · 0 bytes uploaded`;
+        diagEngineLine.textContent = `${diag.engine} · ${formatBytes(diag.usageBytes)} used on device`;
+        diagActivity.textContent = `${store.stats.totalFills} fills · ${store.stats.totalStrokes} strokes · ${store.stats.glitterUses} glitter · ${store.stats.textureUses} textures · ${formatDuration(store.stats.secondsColored)}`;
+
+        const fillPct = Math.min(92, Math.max(10, 10 + diag.savedPagesCount * 14));
+        diagMeterFill.style.width = `${fillPct}%`;
 
         chkContrast.checked = Boolean(store.settings.highContrastLines);
         chkLarge.checked = Boolean(store.settings.largeControls);
         chkMotion.checked = Boolean(store.settings.reducedMotion);
         chkSound.checked = Boolean(store.settings.soundEnabled);
-
-        try {
-            const resp = await fetch('./data/art-review-catalog.json');
-            if (resp.ok) {
-                const cat = await resp.json();
-                artCatalogSummary.textContent = `${cat.total_collections} Starbeard story & comic collections cataloged (${cat.total_source_images.toLocaleString()} source illustrations ready for parent/creator curation into coloring sheets).`;
-            }
-        } catch {
-            artCatalogSummary.textContent = '6 starter Starbeard scenes active locally; additional storybook & comic pages are curated offline.';
-        }
     }
 
     async function openHub() {
@@ -104,18 +89,13 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
             gateDialog.close('unlocked');
             await openHub();
         } else {
-            gateError.textContent = 'Not quite — try that quick sum again to open Parent & Teacher Controls.';
+            gateError.textContent = 'Not quite — try that quick sum again.';
             gateInput.select();
         }
     });
 
-    gateDialog.addEventListener('close', () => {
-        gateDialog.returnValue = '';
-    });
-
-    hubDialog.addEventListener('close', () => {
-        hubDialog.returnValue = '';
-    });
+    gateDialog.addEventListener('close', () => { gateDialog.returnValue = ''; });
+    hubDialog.addEventListener('close', () => { hubDialog.returnValue = ''; });
 
     [
         [chkContrast, 'highContrastLines'],
@@ -126,7 +106,7 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
         el.addEventListener('change', async () => {
             await store.saveSettings({ [key]: el.checked });
             onSettingsChange(store.settings);
-            announce('Classroom preference updated locally.');
+            announce('Preference updated locally.');
         });
     });
 
@@ -136,10 +116,10 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'starbeards-coloring-local-stats.json';
+        a.download = 'starbeards-coloring-backup.json';
         a.click();
         URL.revokeObjectURL(url);
-        announce('Exported local stats JSON to your device.');
+        announce('Exported local backup JSON to device.');
     });
 
     btnRequestClear.addEventListener('click', () => {
@@ -154,12 +134,9 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
             await refreshHub();
             onSettingsChange(store.settings);
             onDataCleared();
-            announce('All local drawings and stats were cleared from this device.');
+            announce('All local drawings and stats erased.');
         }
     });
 
-    return {
-        openGate,
-        refreshHub
-    };
+    return { openGate, refreshHub };
 }

@@ -1,12 +1,14 @@
-// Dual-layer Canvas Coloring Engine:
-// - Bottom canvas: color, glitter, and Starbeard textures (1024x768)
-// - Top overlay canvas: crisp black line-art outlines (transparent interior)
-//   so children can color freely without accidentally painting over lines.
+// Dual-layer Mobile-First Coloring Engine (960x1280 3:4 portrait coloring book pages):
+// - Bottom canvas: colors, crayon, sparkling glitter, and Starbeard textures
+// - Top canvas: crisp transparent-ink PNG line art (never painted over or erased)
+// - Native-feeling pinch-to-zoom (1x..4x) + two-finger pan + accidental dot cancellation
 
-import { CANVAS_WIDTH, CANVAS_HEIGHT } from './pages.js';
+import { CANVAS_WIDTH, CANVAS_HEIGHT, loadLineArtImage } from './pages.js';
 import { getGlitterTile, getTextureTile } from './palettes.js';
 
 const MAX_HISTORY = 25;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
 
 function hexToRgba(hex) {
     const clean = hex.replace('#', '');
@@ -15,7 +17,9 @@ function hexToRgba(hex) {
 }
 
 export class ColoringEngine {
-    constructor({ colorCanvas, lineCanvas, onHistoryChange, onAction }) {
+    constructor({ stageEl, viewportEl, colorCanvas, lineCanvas, onHistoryChange, onAction, onZoomChange }) {
+        this.stageEl = stageEl;
+        this.viewportEl = viewportEl;
         this.colorCanvas = colorCanvas;
         this.lineCanvas = lineCanvas;
         this.colorCanvas.width = CANVAS_WIDTH;
@@ -28,22 +32,40 @@ export class ColoringEngine {
 
         this.onHistoryChange = onHistoryChange || (() => {});
         this.onAction = onAction || (() => {});
+        this.onZoomChange = onZoomChange || (() => {});
 
         this.tool = 'fill'; // 'fill' | 'brush' | 'crayon' | 'glitter' | 'eraser'
-        this.brushSize = 24;
+        this.brushSize = 22;
         this.swatchMode = 'normal'; // 'normal' | 'glitter' | 'texture'
         this.activeSwatch = { id: 'starlight-gold', name: 'Starlight Gold', hex: '#ffd36b' };
         this.highContrastLines = false;
         this.currentPage = null;
+        this.currentLineImage = null;
 
         this.history = [];
         this.historyIndex = -1;
-        this.isDrawing = false;
-        this.lastPoint = null;
-        this.activePointerId = null;
-        this.boundaryMask = null; // Uint8Array(W*H): 1 if line-art boundary pixel
+        this.boundaryMask = null;
 
-        this.#bindPointerEvents();
+        // Zoom & pan transform state
+        this.zoom = 1;
+        this.panX = 0;
+        this.panY = 0;
+
+        // Multi-touch pointer tracking
+        this.pointers = new Map();
+        this.isPinching = false;
+        this.pinchStartDist = 0;
+        this.pinchStartZoom = 1;
+        this.pinchStartCenter = null;
+        this.pinchStartPan = { x: 0, y: 0 };
+
+        // Single-finger draw state with pre-stroke snapshot (to cancel accidental dots on pinch)
+        this.isDrawing = false;
+        this.drawPointerId = null;
+        this.lastPoint = null;
+        this.preStrokeSnapshot = null;
+
+        this.#bindEvents();
     }
 
     setTool(tool) {
@@ -51,7 +73,7 @@ export class ColoringEngine {
     }
 
     setBrushSize(size) {
-        this.brushSize = Math.max(6, Math.min(72, Number(size) || 24));
+        this.brushSize = Math.max(6, Math.min(72, Number(size) || 22));
     }
 
     setSwatch(swatch, mode) {
@@ -61,55 +83,88 @@ export class ColoringEngine {
 
     setHighContrastLines(enabled) {
         this.highContrastLines = Boolean(enabled);
-        if (this.currentPage) {
-            this.#renderLineArt(this.currentPage);
+        if (this.currentLineImage) {
+            this.#drawLineArtImage(this.currentLineImage);
         }
     }
 
-    loadPage(page, savedColorDataUrl = null) {
+    resetZoom() {
+        this.zoom = 1;
+        this.panX = 0;
+        this.panY = 0;
+        this.#applyTransform();
+    }
+
+    stepZoom(delta) {
+        const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +(this.zoom + delta).toFixed(2)));
+        this.zoom = next;
+        if (this.zoom <= 1.01) {
+            this.zoom = 1;
+            this.panX = 0;
+            this.panY = 0;
+        } else {
+            this.#clampPan();
+        }
+        this.#applyTransform();
+    }
+
+    #clampPan() {
+        const rect = this.stageEl.getBoundingClientRect();
+        const maxX = (rect.width * (this.zoom - 1)) * 0.55;
+        const maxY = (rect.height * (this.zoom - 1)) * 0.55;
+        this.panX = Math.max(-maxX, Math.min(maxX, this.panX));
+        this.panY = Math.max(-maxY, Math.min(maxY, this.panY));
+    }
+
+    #applyTransform() {
+        this.viewportEl.style.transform = `translate3d(${this.panX}px, ${this.panY}px, 0) scale(${this.zoom})`;
+        this.onZoomChange(this.zoom);
+    }
+
+    async loadPage(page, savedColorDataUrl = null) {
         this.currentPage = page;
-        this.#renderLineArt(page);
+        this.resetZoom();
         this.clearPaper(false);
 
+        const img = await loadLineArtImage(page.src);
+        this.currentLineImage = img;
+        this.#drawLineArtImage(img);
+
         if (savedColorDataUrl) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
+            await new Promise((resolve) => {
+                const savedImg = new Image();
+                savedImg.onload = () => {
                     this.ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-                    this.ctx.drawImage(img, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-                    this.#resetHistory();
+                    this.ctx.drawImage(savedImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
                     resolve(true);
                 };
-                img.onerror = () => {
-                    this.#resetHistory();
-                    resolve(false);
-                };
-                img.src = savedColorDataUrl;
+                savedImg.onerror = () => resolve(false);
+                savedImg.src = savedColorDataUrl;
             });
         }
 
         this.#resetHistory();
-        return Promise.resolve(true);
+        return true;
     }
 
-    #renderLineArt(page) {
+    #drawLineArtImage(img) {
         this.lineCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         this.lineCtx.save();
-        page.draw(this.lineCtx);
+        this.lineCtx.drawImage(img, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         if (this.highContrastLines) {
-            // Re-stroke slightly bolder for high-contrast classroom/accessibility mode
-            this.lineCtx.globalCompositeOperation = 'source-over';
-            this.lineCtx.filter = 'drop-shadow(0 0 1.4px #000)';
-            page.draw(this.lineCtx);
+            // Crisp darker reinforcement for classroom / high-contrast mode
+            this.lineCtx.drawImage(img, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            this.lineCtx.filter = 'drop-shadow(0 0 1px #000)';
+            this.lineCtx.drawImage(img, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
             this.lineCtx.filter = 'none';
         }
         this.lineCtx.restore();
 
-        // Precompute binary line-art boundary mask for ultra-clean flood fill
+        // Compute tight boundary mask from ink alpha channel for leak-free Magic Fill
         const lineData = this.lineCtx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).data;
         const mask = new Uint8Array(CANVAS_WIDTH * CANVAS_HEIGHT);
         for (let i = 0; i < mask.length; i++) {
-            mask[i] = lineData[i * 4 + 3] > 80 ? 1 : 0;
+            mask[i] = lineData[i * 4 + 3] >= 75 ? 1 : 0;
         }
         this.boundaryMask = mask;
     }
@@ -144,13 +199,8 @@ export class ColoringEngine {
         });
     }
 
-    canUndo() {
-        return this.historyIndex > 0;
-    }
-
-    canRedo() {
-        return this.historyIndex < this.history.length - 1;
-    }
+    canUndo() { return this.historyIndex > 0; }
+    canRedo() { return this.historyIndex < this.history.length - 1; }
 
     undo() {
         if (!this.canUndo()) return false;
@@ -172,25 +222,25 @@ export class ColoringEngine {
         return this.colorCanvas.toDataURL('image/png');
     }
 
-    exportCompositeDataUrl() {
+    exportCompositeDataUrl(scale = 1) {
         const out = document.createElement('canvas');
-        out.width = CANVAS_WIDTH;
-        out.height = CANVAS_HEIGHT;
+        out.width = Math.round(CANVAS_WIDTH * scale);
+        out.height = Math.round(CANVAS_HEIGHT * scale);
         const octx = out.getContext('2d');
         octx.fillStyle = '#fffdf8';
-        octx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        octx.drawImage(this.colorCanvas, 0, 0);
-        octx.drawImage(this.lineCanvas, 0, 0);
+        octx.fillRect(0, 0, out.width, out.height);
+        octx.drawImage(this.colorCanvas, 0, 0, out.width, out.height);
+        octx.drawImage(this.lineCanvas, 0, 0, out.width, out.height);
         return out.toDataURL('image/png');
     }
 
-    #getCanvasPoint(event) {
+    #getCanvasPoint(clientX, clientY) {
         const rect = this.colorCanvas.getBoundingClientRect();
         const scaleX = CANVAS_WIDTH / rect.width;
         const scaleY = CANVAS_HEIGHT / rect.height;
         return {
-            x: Math.max(0, Math.min(CANVAS_WIDTH - 1, (event.clientX - rect.left) * scaleX)),
-            y: Math.max(0, Math.min(CANVAS_HEIGHT - 1, (event.clientY - rect.top) * scaleY))
+            x: Math.max(0, Math.min(CANVAS_WIDTH - 1, (clientX - rect.left) * scaleX)),
+            y: Math.max(0, Math.min(CANVAS_HEIGHT - 1, (clientY - rect.top) * scaleY))
         };
     }
 
@@ -205,13 +255,47 @@ export class ColoringEngine {
         return this.activeSwatch.hex || '#ffd36b';
     }
 
-    #bindPointerEvents() {
-        this.colorCanvas.addEventListener('pointerdown', (event) => {
+    #bindEvents() {
+        // Wheel zoom on desktop / trackpad
+        this.stageEl.addEventListener('wheel', (event) => {
+            event.preventDefault();
+            const delta = event.deltaY < 0 ? 0.25 : -0.25;
+            this.stepZoom(delta);
+        }, { passive: false });
+
+        this.stageEl.addEventListener('pointerdown', (event) => {
             if (event.button !== 0 && event.pointerType === 'mouse') return;
             event.preventDefault();
-            this.colorCanvas.setPointerCapture(event.pointerId);
-            this.activePointerId = event.pointerId;
-            const pt = this.#getCanvasPoint(event);
+            this.stageEl.setPointerCapture(event.pointerId);
+            this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+            // Two fingers down -> start pinch-to-zoom & pan, cancelling any in-progress accidental 1-finger dot
+            if (this.pointers.size === 2) {
+                if (this.isDrawing && this.preStrokeSnapshot) {
+                    this.ctx.putImageData(this.preStrokeSnapshot, 0, 0);
+                }
+                this.isDrawing = false;
+                this.drawPointerId = null;
+                this.preStrokeSnapshot = null;
+                this.isPinching = true;
+
+                const [p1, p2] = Array.from(this.pointers.values());
+                this.pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+                this.pinchStartZoom = this.zoom;
+                this.pinchStartCenter = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                this.pinchStartPan = { x: this.panX, y: this.panY };
+                return;
+            }
+
+            if (this.pointers.size > 2 || this.isPinching) return;
+
+            // Check if tap landed inside the paper bounds
+            const rect = this.colorCanvas.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+                return;
+            }
+
+            const pt = this.#getCanvasPoint(event.clientX, event.clientY);
 
             if (this.tool === 'fill') {
                 const filled = this.#floodFill(Math.round(pt.x), Math.round(pt.y));
@@ -220,40 +304,79 @@ export class ColoringEngine {
                     this.onAction({
                         actionType: 'fill',
                         swatchId: this.activeSwatch?.id,
-                        swatchMode: this.swatchMode
+                        swatchMode: this.swatchMode,
+                        clientX: event.clientX,
+                        clientY: event.clientY
                     });
                 }
                 return;
             }
 
+            this.preStrokeSnapshot = this.ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
             this.isDrawing = true;
+            this.drawPointerId = event.pointerId;
             this.lastPoint = pt;
             this.#drawSegment(pt, pt);
         });
 
-        this.colorCanvas.addEventListener('pointermove', (event) => {
-            if (!this.isDrawing || event.pointerId !== this.activePointerId) return;
+        this.stageEl.addEventListener('pointermove', (event) => {
+            if (!this.pointers.has(event.pointerId)) return;
+            this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+            if (this.isPinching && this.pointers.size >= 2) {
+                event.preventDefault();
+                const [p1, p2] = Array.from(this.pointers.values());
+                const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+                const center = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                const scaleFactor = dist / this.pinchStartDist;
+
+                this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.pinchStartZoom * scaleFactor));
+                if (this.zoom <= 1.02) {
+                    this.zoom = 1;
+                    this.panX = 0;
+                    this.panY = 0;
+                } else {
+                    this.panX = this.pinchStartPan.x + (center.x - this.pinchStartCenter.x);
+                    this.panY = this.pinchStartPan.y + (center.y - this.pinchStartCenter.y);
+                    this.#clampPan();
+                }
+                this.#applyTransform();
+                return;
+            }
+
+            if (!this.isDrawing || event.pointerId !== this.drawPointerId) return;
             event.preventDefault();
-            const pt = this.#getCanvasPoint(event);
+            const pt = this.#getCanvasPoint(event.clientX, event.clientY);
             this.#drawSegment(this.lastPoint, pt);
             this.lastPoint = pt;
         });
 
-        const finishStroke = (event) => {
-            if (!this.isDrawing || event.pointerId !== this.activePointerId) return;
-            this.isDrawing = false;
-            this.lastPoint = null;
-            this.activePointerId = null;
-            this.#pushHistory();
-            this.onAction({
-                actionType: 'stroke',
-                swatchId: this.tool === 'eraser' ? null : this.activeSwatch?.id,
-                swatchMode: this.tool === 'glitter' ? 'glitter' : this.swatchMode
-            });
+        const endPointer = (event) => {
+            this.pointers.delete(event.pointerId);
+
+            if (this.isPinching) {
+                if (this.pointers.size === 0) {
+                    this.isPinching = false;
+                }
+                return;
+            }
+
+            if (this.isDrawing && event.pointerId === this.drawPointerId) {
+                this.isDrawing = false;
+                this.drawPointerId = null;
+                this.lastPoint = null;
+                this.preStrokeSnapshot = null;
+                this.#pushHistory();
+                this.onAction({
+                    actionType: 'stroke',
+                    swatchId: this.tool === 'eraser' ? null : this.activeSwatch?.id,
+                    swatchMode: this.tool === 'glitter' ? 'glitter' : this.swatchMode
+                });
+            }
         };
 
-        this.colorCanvas.addEventListener('pointerup', finishStroke);
-        this.colorCanvas.addEventListener('pointercancel', finishStroke);
+        this.stageEl.addEventListener('pointerup', endPointer);
+        this.stageEl.addEventListener('pointercancel', endPointer);
     }
 
     #drawSegment(from, to) {
@@ -278,7 +401,6 @@ export class ColoringEngine {
             ctx.arc(to.x, to.y, size / 2, 0, Math.PI * 2);
             ctx.fill();
         } else if (this.tool === 'crayon') {
-            // Organic storybook chalk/crayon stipple along segment
             const dist = Math.hypot(to.x - from.x, to.y - from.y);
             const steps = Math.max(1, Math.ceil(dist / 3));
             ctx.fillStyle = style;
@@ -296,7 +418,6 @@ export class ColoringEngine {
                 }
             }
         } else if (this.tool === 'glitter') {
-            // Sparkling glitter stroke + crisp floating star glints!
             const glitterStyle = this.swatchMode === 'glitter'
                 ? style
                 : (this.swatchMode === 'texture' ? style : this.activeSwatch.hex || '#ffd36b');
@@ -353,7 +474,6 @@ export class ColoringEngine {
         const imgData = this.ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
-        // Prepare source pixel buffer for solid, glitter, or Starbeard texture fills!
         let patternData = null;
         let patW = 0;
         let patH = 0;
@@ -373,9 +493,6 @@ export class ColoringEngine {
             solidRgba = hexToRgba(this.activeSwatch.hex || '#ffd36b');
         }
 
-        // Fast scanline flood-fill bounded strictly by the crisp line-art mask!
-        // That means tapping a region fills the entire enclosed line-art shape even if
-        // the child previously painted glitter or textures inside it!
         const visited = new Uint8Array(w * h);
         const stack = [startX, startY];
         const mask = this.boundaryMask;
@@ -436,7 +553,7 @@ export class ColoringEngine {
             }
         }
 
-        // Expand fill 1px under the semi-transparent anti-aliased edge of line art to avoid white halos
+        // Expand 1px beneath anti-aliased ink edge for seamless zero-halo edges
         for (let y = 1; y < h - 1; y++) {
             const row = y * w;
             for (let x = 1; x < w - 1; x++) {
