@@ -12,7 +12,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
-    <link rel="stylesheet" href="./styles/app.css?v=4">
+    <link rel="stylesheet" href="./styles/app.css">
 </head>
 <body>
     <div class="cosmos-stars" aria-hidden="true"></div>
@@ -207,6 +207,15 @@
 
     <p id="studio-status" class="visually-hidden" role="status" aria-live="polite"></p>
 
+    <!-- Non-Disruptive Arcane-Pattern Update Banner (hidden until a complete update is ready) -->
+    <aside id="pwa-update-banner" class="update-banner" hidden aria-label="App update available">
+        <span class="update-banner-text">✦ New Starbeard update ready</span>
+        <div class="update-banner-actions">
+            <button type="button" id="btn-banner-update" class="update-btn-primary">Update</button>
+            <button type="button" id="btn-banner-dismiss" class="update-btn-ghost" aria-label="Dismiss update notice">Later</button>
+        </div>
+    </aside>
+
     <!-- ==================== MORE PAGE ACTIONS SHEET ==================== -->
     <dialog id="page-actions-dialog" class="sheet-dialog" closedby="any" aria-labelledby="page-actions-title">
         <div class="sheet-handle" aria-hidden="true"></div>
@@ -328,6 +337,20 @@
                 <p id="diag-summary-line" class="meter-caption">Saved locally: 0 artworks · 0 bytes uploaded</p>
                 <p id="diag-engine-line" class="meter-sub"></p>
                 <p id="diag-activity" class="meter-sub"></p>
+            </section>
+
+            <section class="storage-meter-card offline-cache-card" aria-labelledby="offline-heading">
+                <div class="meter-head">
+                    <h2 id="offline-heading">Offline Book Cache &amp; Updates</h2>
+                    <span id="diag-persist-pill" class="persist-pill">Checking…</span>
+                </div>
+                <p id="diag-offline-pages" class="meter-caption">Checking offline coloring book cache…</p>
+                <p id="diag-offline-meta" class="meter-sub">Arcane conditional revalidation · Zero polling timers</p>
+                <div class="offline-actions-row">
+                    <button type="button" id="btn-check-updates" class="pill-btn pill-sm">Check for Updates</button>
+                    <button type="button" id="btn-apply-update" class="pill-btn pill-gold pill-sm" hidden>Install Update</button>
+                    <a href="./privacy.html" target="_blank" rel="noopener" class="hub-policy-link">Privacy Policy ↗</a>
+                </div>
             </section>
 
             <div class="hub-footer-actions">

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050c23">
+    <title>Privacy Policy · Starbeard’s Coloring</title>
+    <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #050c23;
+            --card: rgba(13, 24, 62, 0.92);
+            --ink: #f8f4e8;
+            --soft: #d5ddf3;
+            --muted: #98a8d1;
+            --gold: #ffd36b;
+            --mint: #7ee6b8;
+            --line: rgba(255, 224, 152, 0.22);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at 20% 0%, #14255c, var(--bg) 62%);
+            color: var(--ink);
+            line-height: 1.6;
+            padding: 1.5rem 1rem 3rem;
+        }
+        main {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 1.75rem 1.5rem;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+        .header img {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+        }
+        h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.65rem;
+            color: var(--gold);
+        }
+        .subtitle {
+            margin: 0.15rem 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .pledge {
+            padding: 1rem 1.15rem;
+            border-radius: 16px;
+            border: 1.5px solid rgba(126, 230, 184, 0.55);
+            background: linear-gradient(145deg, rgba(16, 72, 62, 0.42), rgba(10, 20, 52, 0.92));
+            margin-bottom: 1.35rem;
+        }
+        .pledge strong {
+            display: block;
+            color: var(--mint);
+            font-size: 1.02rem;
+            margin-bottom: 0.35rem;
+        }
+        h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.15rem;
+            color: var(--gold);
+            margin: 1.4rem 0 0.45rem;
+        }
+        p, li {
+            color: var(--soft);
+            font-size: 0.96rem;
+        }
+        ul {
+            padding-left: 1.25rem;
+            margin: 0.4rem 0 0.9rem;
+        }
+        li + li { margin-top: 0.35rem; }
+        code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.1rem 0.4rem;
+            border-radius: 6px;
+            font-size: 0.88em;
+            color: var(--gold);
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 1.5rem;
+            padding: 0.65rem 1.15rem;
+            border-radius: 999px;
+            border: 1px solid var(--gold);
+            background: linear-gradient(135deg, #ffd875, #f0ab3c);
+            color: #141930;
+            font-weight: 800;
+            text-decoration: none;
+        }
+        a { color: var(--mint); }
+        footer {
+            margin-top: 1.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 0.84rem;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="header">
+            <img src="./assets/icons/icon-192.png" alt="Starbeard's Coloring Compass Icon" width="52" height="52">
+            <div>
+                <h1>Privacy Policy</h1>
+                <p class="subtitle">Starbeard’s Coloring · Designed for Families &amp; Classrooms</p>
+            </div>
+        </div>
+
+        <section class="pledge" aria-label="Zero-upload privacy summary">
+            <strong>100% On-Device · Zero Personal Data Collected · Zero Uploads</strong>
+            <p style="margin:0">
+                Starbeard’s Coloring does not collect, transmit, store on servers, sell, or share any personal
+                information from children, parents, or teachers. Every drawing, badge, and setting stays strictly
+                on the device where it was created.
+            </p>
+        </section>
+
+        <h2>1. Information We Do Not Collect</h2>
+        <ul>
+            <li><strong>No accounts or sign-ins:</strong> We never ask for names, emails, birthdays, or passwords.</li>
+            <li><strong>No artwork uploads:</strong> Coloring pages and finished drawings never leave the device unless a user explicitly taps <em>Save Photo / Download PNG</em> to save a copy locally or share it through their device’s own share sheet.</li>
+            <li><strong>No ads, trackers, or third-party SDKs:</strong> Zero advertising networks, zero behavioral profiling, zero analytics beacons, zero remote telemetry, and zero social-media trackers.</li>
+            <li><strong>No device sensors or location:</strong> We never request camera, microphone, contacts, or location permissions.</li>
+        </ul>
+
+        <h2>2. On-Device Storage (DBOPFS &amp; Offline Cache)</h2>
+        <p>
+            To let kids keep their artwork and color completely offline (even without internet for days),
+            Starbeard’s Coloring stores two categories of local-only files on the device:
+        </p>
+        <ul>
+            <li>
+                <strong>Saved Artwork &amp; Settings (DBOPFS / OPFS):</strong> Stored inside the browser’s
+                private Origin Private File System sandbox at <code>apps/starbeards-coloring</code>.
+                This includes saved drawings, Explorer Badges, and accessibility toggles.
+            </li>
+            <li>
+                <strong>Offline Coloring Book Assets (Cache Storage):</strong> All 30 illustrated coloring
+                pages, Starling Academy tool art, and app files are cached locally on the device so the app
+                works reliably offline. When online, the app may periodically check the static app host for
+                updated coloring pages or bug fixes using standard HTTP conditional requests
+                (<code>If-Modified-Since</code>) without sending any user data or identifiers.
+            </li>
+        </ul>
+
+        <h2>3. Parents &amp; Teachers Controls</h2>
+        <p>
+            Inside the app, a grown-up math gate protects the <strong>Parents &amp; Teachers Privacy Hub</strong>.
+            From there, parents and teachers can verify zero uploads, inspect local storage usage and offline
+            page readiness, adjust accessibility settings, export a local JSON backup, or permanently erase all
+            saved on-device artwork and stats in one step.
+        </p>
+
+        <h2>4. Children’s Privacy (COPPA &amp; Google Play Families)</h2>
+        <p>
+            Starbeard’s Coloring is built specifically for children ages 7–11 and complies with the
+            Children’s Online Privacy Protection Act (COPPA), GDPR-K, and Google Play’s Families Policy
+            by design: because no personal data is ever collected or transmitted, no child data is ever
+            held on external servers.
+        </p>
+
+        <h2>5. Contact</h2>
+        <p>
+            Questions from parents, teachers, or reviewers? Contact Starbeard’s Library / The Wizard Nexus at
+            <a href="mailto:flashevangelist@gmail.com">flashevangelist@gmail.com</a>.
+        </p>
+
+        <a class="back-link" href="./index.html">← Back to Starbeard’s Coloring</a>
+
+        <footer>
+            Last updated: December 7, 2026 · Starbeard’s Coloring (Zero-Upload Local PWA / Android TWA)
+        </footer>
+    </main>
+</body>
+</html>

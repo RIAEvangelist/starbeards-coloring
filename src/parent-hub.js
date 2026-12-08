@@ -15,7 +15,16 @@ function formatDuration(seconds) {
     return rem ? `${mins}m ${rem}s` : `${mins}m`;
 }
 
-export function createParentHub({ store, onSettingsChange, onDataCleared, announce }) {
+function formatRelativeTime(timestampMs) {
+    if (!Number.isFinite(timestampMs)) return 'Not checked yet';
+    const diffSec = Math.max(0, Math.round((Date.now() - timestampMs) / 1000));
+    if (diffSec < 45) return 'Just now';
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return `${Math.floor(diffSec / 86400)}d ago`;
+}
+
+export function createParentHub({ store, pwa, onSettingsChange, onDataCleared, beforeUpdateReload, announce }) {
     const gateDialog = document.querySelector('#parent-gate-dialog');
     const gatePrompt = document.querySelector('#parent-gate-prompt');
     const gateInput = document.querySelector('#parent-gate-answer');
@@ -30,6 +39,12 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
     const diagSummaryLine = document.querySelector('#diag-summary-line');
     const diagEngineLine = document.querySelector('#diag-engine-line');
     const diagActivity = document.querySelector('#diag-activity');
+
+    const diagPersistPill = document.querySelector('#diag-persist-pill');
+    const diagOfflinePages = document.querySelector('#diag-offline-pages');
+    const diagOfflineMeta = document.querySelector('#diag-offline-meta');
+    const btnCheckUpdates = document.querySelector('#btn-check-updates');
+    const btnApplyUpdate = document.querySelector('#btn-apply-update');
 
     const chkContrast = document.querySelector('#setting-high-contrast');
     const chkLarge = document.querySelector('#setting-large-controls');
@@ -70,6 +85,42 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
         chkLarge.checked = Boolean(store.settings.largeControls);
         chkMotion.checked = Boolean(store.settings.reducedMotion);
         chkSound.checked = Boolean(store.settings.soundEnabled);
+
+        if (pwa) {
+            await pwa.refreshOfflineStatus();
+            syncPwaState(pwa.state);
+        }
+    }
+
+    function syncPwaState(pwaState) {
+        if (!pwaState || !diagOfflinePages) return;
+        const off = pwaState.offlineStatus;
+        const persisted = Boolean(pwaState.persisted || store.persisted);
+        diagPersistPill.textContent = persisted ? 'Protected Storage' : 'Device Cache';
+        diagPersistPill.classList.toggle('is-protected', persisted);
+
+        if (off) {
+            diagOfflinePages.textContent = off.allReady
+                ? `All ${off.cachedPages}/${off.totalPages} coloring pages ready offline (${off.cachedAssets}/${off.totalAssets} files)`
+                : `Cached ${off.cachedPages}/${off.totalPages} coloring pages (${off.cachedAssets}/${off.totalAssets} files)`;
+            const versionTag = off.appVersion ? `v${off.appVersion} (${off.revision || 'local'})` : 'Local';
+            const checkedLabel = formatRelativeTime(pwaState.lastChecked);
+            const netLabel = pwaState.online ? 'Online' : 'Offline';
+            diagOfflineMeta.textContent = `${versionTag} · ${netLabel} · Last check: ${checkedLabel}`;
+        } else if (pwaState.status === 'installing') {
+            diagOfflinePages.textContent = 'Caching all 30 coloring pages for offline play…';
+            diagOfflineMeta.textContent = 'Downloading coloring pages & Starling Academy tools in background';
+        } else if (pwaState.status === 'unsupported') {
+            diagOfflinePages.textContent = 'Offline Service Worker unavailable in this preview';
+            diagOfflineMeta.textContent = 'Works automatically over HTTPS or installed Android TWA';
+        } else {
+            diagOfflinePages.textContent = 'Preparing offline coloring book cache…';
+            diagOfflineMeta.textContent = 'Arcane conditional revalidation · Zero polling timers';
+        }
+
+        btnCheckUpdates.disabled = Boolean(pwaState.checking);
+        btnCheckUpdates.textContent = pwaState.checking ? 'Checking…' : 'Check for Updates';
+        btnApplyUpdate.hidden = !pwaState.updateAvailable;
     }
 
     async function openHub() {
@@ -122,6 +173,25 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
         announce('Exported local backup JSON to device.');
     });
 
+    btnCheckUpdates?.addEventListener('click', async () => {
+        if (!pwa) return;
+        const result = await pwa.checkForUpdatesNow();
+        syncPwaState(pwa.state);
+        if (result?.updateAvailable) {
+            announce('A new Starbeard update is ready to install.');
+        } else if (result?.offline) {
+            announce('Device is offline — all cached coloring pages stay ready.');
+        } else if (result?.ok) {
+            announce('Starbeard’s Coloring is up to date.');
+        } else {
+            announce('Could not reach update host — offline cache untouched.');
+        }
+    });
+
+    btnApplyUpdate?.addEventListener('click', () => {
+        pwa?.applyUpdate({ beforeReload: beforeUpdateReload });
+    });
+
     btnRequestClear.addEventListener('click', () => {
         clearConfirmDialog.showModal();
     });
@@ -138,5 +208,5 @@ export function createParentHub({ store, onSettingsChange, onDataCleared, announ
         }
     });
 
-    return { openGate, refreshHub };
+    return { openGate, refreshHub, syncPwaState };
 }

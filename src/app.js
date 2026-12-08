@@ -7,6 +7,7 @@ import { COLORING_PAGES, loadLineArtImage, CANVAS_WIDTH, CANVAS_HEIGHT } from '.
 import { ColoringEngine } from './coloring-engine.js';
 import { LocalColoringStore } from './storage.js';
 import { createParentHub } from './parent-hub.js';
+import { initPwaClient } from './pwa-client.js';
 
 const BADGE_META = [
     { id: 'first-star', icon: '✦', label: 'First Star', desc: 'Color your very first spot' },
@@ -194,6 +195,9 @@ async function boot() {
     const statStorageBadge = document.querySelector('#stat-storage-badge');
     const btnParentHome = document.querySelector('#btn-parent-home');
     const btnOfflinePill = document.querySelector('#btn-offline-pill');
+    const pwaUpdateBanner = document.querySelector('#pwa-update-banner');
+    const btnBannerUpdate = document.querySelector('#btn-banner-update');
+    const btnBannerDismiss = document.querySelector('#btn-banner-dismiss');
 
     // Studio elements
     const canvasStage = document.querySelector('#canvas-stage');
@@ -241,6 +245,8 @@ async function boot() {
     let selectedTexture = TEXTURE_SWATCHES[0];
     let saveTimer = null;
     let sessionStartedAt = 0;
+    let updateBannerDismissed = false;
+    let latestPwaState = null;
 
     // Sync total page count badge on "All" tab
     const allTab = shelfTabs.find((t) => t.dataset.filter === 'all');
@@ -311,15 +317,31 @@ async function boot() {
         }
     }
 
+    function updateOfflinePillText() {
+        const off = latestPwaState?.offlineStatus;
+        const isOffline = latestPwaState?.online === false;
+        if (off && off.allReady) {
+            statStorageBadge.textContent = isOffline
+                ? `Offline Mode · All ${off.totalPages} Pages Ready`
+                : `Offline Ready · All ${off.totalPages} Pages Saved`;
+        } else if (off && off.totalPages > 0) {
+            statStorageBadge.textContent = `Caching Offline (${off.cachedPages}/${off.totalPages} Pages)…`;
+        } else if (latestPwaState?.status === 'installing') {
+            statStorageBadge.textContent = `Saving All ${COLORING_PAGES.length} Pages Offline…`;
+        } else {
+            statStorageBadge.textContent = store.engine.includes('DBOPFS')
+                ? 'Offline · Saved on Device (DBOPFS)'
+                : 'Offline · Saved on Device';
+        }
+    }
+
     function updateBadgesView() {
         const savedCount = (store.stats.pagesSaved || []).length;
         const earned = new Set(store.stats.badges || []);
         statPagesCount.textContent = String(savedCount);
         statSparklesCount.textContent = String((store.stats.glitterUses || 0) + (store.stats.textureUses || 0));
         statBadgesCount.textContent = `${earned.size}/${BADGE_META.length}`;
-        statStorageBadge.textContent = store.engine.includes('DBOPFS')
-            ? 'Offline · Saved on Device (DBOPFS)'
-            : 'Offline · Saved on Device';
+        updateOfflinePillText();
 
         badgesList.replaceChildren();
         for (const b of BADGE_META) {
@@ -691,8 +713,11 @@ async function boot() {
         }
     });
 
+    const pwa = initPwaClient({ store });
+
     const parentHub = createParentHub({
         store,
+        pwa,
         onSettingsChange(settings) { applySettings(settings); },
         async onDataCleared() {
             engine.clearPaper(false);
@@ -700,7 +725,26 @@ async function boot() {
             renderShelf();
             updateBadgesView();
         },
+        beforeUpdateReload: () => (!studioView.hidden ? persistCurrentPage(false) : Promise.resolve()),
         announce
+    });
+
+    btnBannerUpdate.addEventListener('click', () => {
+        pwa.applyUpdate({
+            beforeReload: () => (!studioView.hidden ? persistCurrentPage(false) : Promise.resolve())
+        });
+    });
+
+    btnBannerDismiss.addEventListener('click', () => {
+        updateBannerDismissed = true;
+        pwaUpdateBanner.hidden = true;
+    });
+
+    pwa.subscribe((pwaState) => {
+        latestPwaState = pwaState;
+        updateOfflinePillText();
+        pwaUpdateBanner.hidden = !(pwaState.updateAvailable && !updateBannerDismissed);
+        parentHub.syncPwaState?.(pwaState);
     });
 
     btnParentHome.addEventListener('click', () => parentHub.openGate());
@@ -720,10 +764,6 @@ async function boot() {
     renderBrushDots();
     renderShelf();
     updateBadgesView();
-
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
 }
 
 boot();

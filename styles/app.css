@@ -1332,6 +1332,105 @@ dialog h1 {
     gap: 0.65rem;
 }
 
+/* Offline Book Cache Card & Non-Disruptive Arcane Update Banner */
+.persist-pill {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 224, 152, 0.3);
+    background: rgba(255, 211, 107, 0.12);
+    color: var(--gold-bright);
+    white-space: nowrap;
+}
+
+.persist-pill.is-protected {
+    border-color: rgba(126, 230, 184, 0.55);
+    background: rgba(126, 230, 184, 0.16);
+    color: var(--mint);
+}
+
+.offline-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+}
+
+.pill-sm {
+    min-height: 36px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.8rem;
+}
+
+.hub-policy-link {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--mint);
+    text-decoration: none;
+}
+
+.hub-policy-link:hover {
+    text-decoration: underline;
+}
+
+.update-banner {
+    position: fixed;
+    left: 50%;
+    top: max(0.65rem, env(safe-area-inset-top, 0px));
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: calc(100vw - 1.2rem);
+    padding: 0.45rem 0.55rem 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold);
+    background: rgba(11, 22, 58, 0.96);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62);
+}
+
+.update-banner[hidden] { display: none; }
+
+.update-banner-text {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+    white-space: nowrap;
+}
+
+.update-banner-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.update-btn-primary {
+    min-height: 32px;
+    padding: 0.28rem 0.78rem;
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(135deg, #ffd875, #f0ab3c);
+    color: #141930;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.update-btn-ghost {
+    min-height: 32px;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
 @media (forced-colors: active) {
     .art-tool-btn[aria-pressed="true"],
     .mode-pill[aria-pressed="true"],
