@@ -5,7 +5,7 @@
 <h1 align="center">Starbeard’s Coloring</h1>
 
 <p align="center">
-  <strong>An offline-first, 100% private mobile coloring PWA &amp; Android TWA set in the storybook cosmos of <a href="https://github.com/RIAEvangelist/starbeards-library">Starbeard’s Library</a> — built for kids ages 7–11, powered by <a href="#100-on-device-storage-powered-by-dbopfs">DBOPFS</a> and <a href="#multi-day-offline-caching--updates-powered-by-arcane-os">Arcane OS</a>.</strong>
+  <strong>An offline-first, 100% private mobile coloring PWA &amp; Android TWA set in the storybook cosmos of <a href="https://github.com/RIAEvangelist/starbeards-library">Starbeard’s Library</a> — built for kids ages 7–11, powered by <a href="#100-on-device-storage-powered-by-dbopfs">DBOPFS</a> and the <a href="#multi-day-offline-caching--updates-powered-by-arcane-os-sdk">Arcane OS SDK</a>.</strong>
 </p>
 
 <p align="center">
@@ -98,9 +98,9 @@ Starbeard’s Coloring vendors the authentic **[DBOPFS](https://github.com/TheWi
 
 ---
 
-## Multi-Day Offline Caching &amp; Updates Powered by Arcane OS
+## Multi-Day Offline Caching &amp; Updates Powered by Arcane OS SDK
 
-Starbeard’s Coloring adopts **[Arcane OS](https://github.com/TheWizardNexus/Arcane-OS)**’s offline-inventory Service Worker and conditional revalidation architecture (`offline-manifest.json`, `sw.js`, `src/pwa-client.js`, and `scripts/build-offline-manifest.mjs`):
+Starbeard’s Coloring adopts the **[Arcane OS SDK](https://github.com/TheWizardNexus/arcane-os-sdk)** ([`arcane-os`](https://www.npmjs.com/package/arcane-os) · [Docs](https://thewizardnexus.github.io/arcane-os-sdk/)) offline-inventory Service Worker and conditional revalidation architecture (`offline-manifest.json`, `sw.js`, `src/pwa-client.js`, and `scripts/build-offline-manifest.mjs`):
 
 - **Complete Up-Front Precaching (239 Assets):** All 80 coloring pages, all 80 Storybook Peek references, all 32 illustrated badges, all 11 soundtrack MP3s, Starling Academy UI art, DBOPFS, and app shell are cached into a stable Arcane CacheStorage bucket (`arcane-pwa|["starbeards-coloring","<scope>"]|resources`) so every single page works immediately even after **days or weeks with zero internet**.
 - **Protected Persistent Storage:** Requests `navigator.storage.persist()` (auto-granted on installed Android PWAs &amp; Google Play TWAs) with zero age-based cache expiration.
@@ -134,5 +134,5 @@ Ready out of the box for Google Play’s **Designed for Families** program using
 ## Licensing &amp; Third-Party Notices
 
 - Vendored **[DBOPFS](https://github.com/TheWizardNexus/DBOPFS) v1.0.0** runtime in `vendor/dbopfs/` retains its original Apache-2.0 `LICENSE` and `NOTICE` (`TheWizardNexus/DBOPFS`).
-- Offline PWA inventory, worker, and conditional revalidation architecture adapted from **Arcane OS** (`TheWizardNexus`).
+- Offline PWA inventory, worker, and conditional revalidation architecture adapted from the **[Arcane OS SDK](https://github.com/TheWizardNexus/arcane-os-sdk)** ([`arcane-os`](https://www.npmjs.com/package/arcane-os), `TheWizardNexus`).
 - All Starbeard, Juliet, Uni, Starling Academy, Admiral Pigeon, Captain Black Beard, and companion storybook/comic artwork and character designs are copyright © Brandon Nozaki Miller / The Wizard Nexus.
