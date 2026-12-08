@@ -1431,6 +1431,323 @@ dialog h1 {
     font-weight: 700;
 }
 
+/* ==================== 32-BADGE COLLECTOR ALBUM ==================== */
+.badge-group-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    overflow-x: auto;
+    padding: 0.1rem 0 0.75rem;
+    scrollbar-width: none;
+}
+
+.badge-group-tabs::-webkit-scrollbar { display: none; }
+
+.badge-group-pill {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 0.3rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(13, 24, 62, 0.78);
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
+.badge-group-pill[aria-pressed="true"] {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #ffd875, #f0ab3c);
+    color: #141930;
+}
+
+.badges-album-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+@media (min-width: 680px) {
+    .badges-album-grid {
+        grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+        gap: 0.9rem;
+    }
+}
+
+.badge-medal-card {
+    border-radius: 20px;
+    border: 1.5px solid rgba(255, 224, 152, 0.24);
+    background: linear-gradient(165deg, rgba(16, 29, 74, 0.9), rgba(8, 15, 42, 0.96));
+    overflow: hidden;
+    transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.badge-medal-card.is-locked {
+    border: 1.5px dashed rgba(152, 166, 204, calc(0.24 + var(--badge-progress, 0) * 0.24));
+    background: linear-gradient(
+        165deg,
+        rgba(14, 22, 48, calc(0.5 + var(--badge-progress, 0) * 0.34)),
+        rgba(8, 12, 30, calc(0.68 + var(--badge-progress, 0) * 0.24))
+    );
+    box-shadow: none;
+}
+
+.badge-medal-card.is-locked.is-in-progress {
+    border-color: rgba(156, 204, 245, calc(0.28 + var(--badge-progress, 0) * 0.34));
+}
+
+.badge-medal-card.is-locked:hover,
+.badge-medal-card.is-locked:focus-within {
+    border-color: rgba(182, 198, 240, 0.54);
+    background: linear-gradient(165deg, rgba(20, 30, 62, 0.78), rgba(11, 17, 40, 0.88));
+}
+
+.badge-medal-card.is-earned {
+    border-color: rgba(255, 211, 107, 0.72);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 226, 145, 0.18);
+}
+
+.badge-medal-card.is-earned.tier-prism {
+    border-color: rgba(168, 224, 255, 0.84);
+    background: linear-gradient(155deg, rgba(46, 30, 96, 0.92), rgba(10, 26, 66, 0.96));
+    box-shadow: 0 8px 26px rgba(130, 180, 255, 0.28);
+}
+
+.badge-medal-card.is-earned.tier-gold {
+    border-color: rgba(255, 211, 107, 0.85);
+}
+
+.badge-medal-btn {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    padding: 0.75rem 0.7rem 0.72rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.36rem;
+    color: var(--ink);
+}
+
+.badge-medal-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.1rem;
+}
+
+.badge-medal-img {
+    width: 74px;
+    height: 74px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    transition: transform 160ms ease, filter 220ms ease, opacity 220ms ease;
+}
+
+.badge-medal-card.is-locked .badge-medal-img {
+    opacity: calc(0.45 + var(--badge-progress, 0) * 0.43);
+    filter:
+        grayscale(calc(0.9 - var(--badge-progress, 0) * 0.65))
+        saturate(calc(0.35 + var(--badge-progress, 0) * 0.55))
+        brightness(calc(0.82 + var(--badge-progress, 0) * 0.15))
+        drop-shadow(0 4px 10px rgba(0, 0, 0, 0.38));
+}
+
+.badge-medal-card.is-locked:hover .badge-medal-img,
+.badge-medal-card.is-locked:focus-within .badge-medal-img {
+    opacity: min(0.95, calc(0.58 + var(--badge-progress, 0) * 0.36));
+    filter:
+        grayscale(calc(0.65 - var(--badge-progress, 0) * 0.48))
+        saturate(calc(0.55 + var(--badge-progress, 0) * 0.4))
+        brightness(calc(0.9 + var(--badge-progress, 0) * 0.1))
+        drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    transform: translateY(-2px);
+}
+
+.badge-tier-pill {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 850;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 211, 107, 0.35);
+    background: rgba(255, 211, 107, 0.12);
+    color: var(--gold-bright);
+    transition: opacity 200ms ease, filter 200ms ease;
+}
+
+.badge-tier-pill.tier-bronze {
+    border-color: rgba(224, 159, 98, 0.55);
+    background: rgba(176, 108, 52, 0.24);
+    color: #f6c496;
+}
+
+.badge-tier-pill.tier-silver {
+    border-color: rgba(186, 212, 245, 0.55);
+    background: rgba(128, 162, 212, 0.22);
+    color: #d6e9ff;
+}
+
+.badge-tier-pill.tier-gold {
+    border-color: rgba(255, 211, 107, 0.72);
+    background: rgba(255, 198, 72, 0.22);
+    color: #ffe38f;
+}
+
+.badge-tier-pill.tier-prism {
+    border-color: rgba(170, 232, 255, 0.8);
+    background: linear-gradient(120deg, rgba(132, 94, 247, 0.38), rgba(79, 215, 201, 0.36), rgba(255, 180, 120, 0.36));
+    color: #ffffff;
+}
+
+.badge-medal-card.is-locked .badge-tier-pill,
+.badge-detail-hero.is-locked .badge-tier-pill {
+    opacity: calc(0.62 + var(--badge-progress, 0) * 0.28);
+    filter: grayscale(calc(0.9 - var(--badge-progress, 0) * 0.6)) saturate(calc(0.4 + var(--badge-progress, 0) * 0.5));
+}
+
+.badge-medal-name {
+    font-size: 0.86rem;
+    line-height: 1.22;
+    text-align: center;
+    color: var(--ink);
+}
+
+.badge-medal-card.is-locked .badge-medal-name {
+    color: #c2cce4;
+}
+
+.badge-medal-card.is-locked.is-in-progress .badge-medal-name {
+    color: #dce4f7;
+}
+
+.badge-medal-how {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.36;
+    color: var(--ink-soft);
+    flex: 1 1 auto;
+}
+
+.badge-medal-card.is-locked .badge-medal-how {
+    color: #9ca8c9;
+}
+
+.badge-medal-card.is-locked.is-in-progress .badge-medal-how {
+    color: #b4c0de;
+}
+
+.badge-bar-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    margin-top: 0.2rem;
+}
+
+.badge-medal-card.is-locked .badge-bar-track,
+.badge-detail-hero.is-locked .badge-bar-track {
+    background: rgba(148, 163, 204, 0.16);
+}
+
+.badge-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffd36b, #4fd7c9);
+}
+
+.badge-medal-card.is-locked .badge-bar-fill,
+.badge-detail-hero.is-locked .badge-bar-fill {
+    background: linear-gradient(90deg, #6476a8, #78c2d8);
+}
+
+.badge-medal-card.is-earned .badge-bar-fill,
+.badge-detail-hero.is-earned .badge-bar-fill {
+    background: linear-gradient(90deg, #7ee6b8, #ffd36b);
+}
+
+.badge-medal-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+}
+
+.badge-medal-card.is-locked .badge-medal-progress {
+    color: #96a4c6;
+}
+
+.badge-medal-card.is-locked.is-in-progress .badge-medal-progress {
+    color: #b5cbe6;
+}
+
+.badge-medal-card.is-earned .badge-medal-progress {
+    color: var(--mint);
+}
+
+.badge-lock-icon {
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+/* Badge Inspector Modal */
+.badge-detail-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+}
+
+.badge-detail-art {
+    width: 144px;
+    height: 144px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.6));
+    transition: opacity 220ms ease, filter 220ms ease;
+}
+
+.badge-detail-art.is-locked {
+    opacity: calc(0.45 + var(--badge-progress, 0) * 0.43);
+    filter:
+        grayscale(calc(0.9 - var(--badge-progress, 0) * 0.65))
+        saturate(calc(0.35 + var(--badge-progress, 0) * 0.55))
+        brightness(calc(0.82 + var(--badge-progress, 0) * 0.15))
+        drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+}
+
+.badge-detail-progress {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+}
+
+.badge-detail-progress strong {
+    font-size: 0.85rem;
+    color: var(--gold-bright);
+}
+
+.badge-detail-hero.is-locked .badge-detail-progress strong {
+    color: #a9b6d8;
+}
+
+.badge-detail-hero.is-earned .badge-detail-progress strong {
+    color: var(--mint);
+}
+
 @media (forced-colors: active) {
     .art-tool-btn[aria-pressed="true"],
     .mode-pill[aria-pressed="true"],
@@ -1438,5 +1755,13 @@ dialog h1 {
     .glitter-jar-btn[aria-pressed="true"],
     .texture-tile-btn[aria-pressed="true"] {
         border: 3px solid Highlight;
+    }
+
+    .badge-medal-card.is-locked {
+        border: 2px dashed GrayText;
+    }
+
+    .badge-medal-card.is-earned {
+        border: 2px solid Highlight;
     }
 }

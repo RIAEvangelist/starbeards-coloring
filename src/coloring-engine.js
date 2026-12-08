@@ -303,6 +303,7 @@ export class ColoringEngine {
                     this.#pushHistory();
                     this.onAction({
                         actionType: 'fill',
+                        toolId: 'fill',
                         swatchId: this.activeSwatch?.id,
                         swatchMode: this.swatchMode,
                         clientX: event.clientX,
@@ -369,6 +370,7 @@ export class ColoringEngine {
                 this.#pushHistory();
                 this.onAction({
                     actionType: 'stroke',
+                    toolId: this.tool,
                     swatchId: this.tool === 'eraser' ? null : this.activeSwatch?.id,
                     swatchMode: this.tool === 'glitter' ? 'glitter' : this.swatchMode
                 });

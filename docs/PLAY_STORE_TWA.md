@@ -4,7 +4,7 @@ Google Play accepts PWAs packaged as **Trusted Web Activities (TWA)** via Google
 
 ## 1. Multi-Day Offline Guarantee (Arcane OS Caching & Update Pattern)
 Starbeard's Coloring uses the **Arcane OS offline-inventory and conditional update architecture** (`offline-manifest.json`, `sw.js`, `src/pwa-client.js`):
-- **All 30 coloring pages + 30 Storybook Peek refs + Starling Academy UI art + DBOPFS runtime + app shell (94 files, ~13 MB)** are precached up front on Service Worker installation (`arcane-pwa|["starbeards-coloring","<scope>"]|resources`).
+- **All 80 coloring pages + 80 Storybook Peek refs + 32 illustrated Explorer Badges + Starling Academy UI art + DBOPFS runtime + app shell (227 files, ~31 MB)** are precached up front on Service Worker installation (`arcane-pwa|["starbeards-coloring","<scope>"]|resources`).
 - **Zero expiration / multi-day offline safety:** Cached files are never expired by age, and DBOPFS + `pwa-client.js` request `navigator.storage.persist()` (which Android Chrome / installed PWAs & TWAs auto-grant so Android does not evict offline pages or drawings under storage pressure).
 - **Non-disruptive atomic updates:** On page load (at most once every 15 minutes, tracked in DBOPFS under `navigator.locks` — zero polling timers), the worker checks `offline-manifest.json` and assets using conditional `If-Modified-Since` / `304 Not Modified` requests. If offline or interrupted mid-check, all existing offline pages remain intact; once a complete update finishes caching, a gentle **"New Starbeard update ready · Update"** pill lets the user auto-save and reload cleanly.
 - **Rebuilding the offline inventory** whenever pages or code change:
@@ -17,7 +17,7 @@ Publish this repository over HTTPS (for example on GitHub Pages or a custom doma
 
 Verify before packaging:
 - `manifest.webmanifest` resolves with `200 OK` and valid `192x192`, `512x512`, and `maskable` PNG icons.
-- `sw.js` and `offline-manifest.json` register cleanly and report `All 30/30 coloring pages ready offline` in the **Parents & Teachers Privacy Hub**.
+- `sw.js` and `offline-manifest.json` register cleanly and report `All 80/80 coloring pages ready offline` in the **Parents & Teachers Privacy Hub**.
 - `privacy.html` resolves at `https://<your-domain>/privacy.html` with `200 OK`.
 - Zero external third-party scripts, fonts, ads, or trackers load in DevTools Network tab.
 

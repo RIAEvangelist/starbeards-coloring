@@ -1,22 +1,14 @@
 // Starbeard's Coloring — Native Mobile PWA Controller
-// Starling Academy tools, Starwater Crystal Glitter Jars, 30 canon Starbeard pages,
+// Starling Academy tools, Starwater Crystal Glitter Jars, 80 canon Starbeard pages,
 // DBOPFS on-device saving, and one-tap Save Photo / Download PNG!
 
 import { NORMAL_COLORS, GLITTER_SWATCHES, TEXTURE_SWATCHES, getTextureTile } from './palettes.js';
 import { COLORING_PAGES, loadLineArtImage, CANVAS_WIDTH, CANVAS_HEIGHT } from './pages.js';
+import { BADGE_GROUPS, BADGE_TIERS, EXPLORER_BADGES } from './badges.js';
 import { ColoringEngine } from './coloring-engine.js';
 import { LocalColoringStore } from './storage.js';
 import { createParentHub } from './parent-hub.js';
 import { initPwaClient } from './pwa-client.js';
-
-const BADGE_META = [
-    { id: 'first-star', icon: '✦', label: 'First Star', desc: 'Color your very first spot' },
-    { id: 'glitter-captain', icon: '✧', label: 'Glitter Captain', desc: 'Use Starwater glitter 3 times' },
-    { id: 'texture-voyager', icon: '❖', label: 'Texture Voyager', desc: 'Paint with 3 Starbeard textures' },
-    { id: 'gallery-keeper', icon: '★', label: 'Gallery Keeper', desc: 'Save your first artwork' },
-    { id: 'starbeard-artist', icon: '♛', label: 'Master Artist', desc: 'Save 3 Starbeard pages' },
-    { id: 'rainbow-uni', icon: '☾', label: 'Uni Rainbow', desc: 'Explore 8 different swatches' }
-];
 
 const BRUSH_DOTS = [
     { label: 'Fine', px: 10, dot: 7 },
@@ -188,7 +180,16 @@ async function boot() {
     const shelfTabs = Array.from(document.querySelectorAll('.shelf-tab'));
     const pageGrid = document.querySelector('#page-grid');
     const badgesPanel = document.querySelector('#badges-panel');
+    const badgeGroupTabs = document.querySelector('#badge-group-tabs');
     const badgesList = document.querySelector('#badges-list');
+    const badgeDetailDialog = document.querySelector('#badge-detail-dialog');
+    const badgeDetailHero = badgeDetailDialog?.querySelector('.badge-detail-hero');
+    const badgeDetailImg = document.querySelector('#badge-detail-img');
+    const badgeDetailTier = document.querySelector('#badge-detail-tier');
+    const badgeDetailTitle = document.querySelector('#badge-detail-title');
+    const badgeDetailHow = document.querySelector('#badge-detail-how');
+    const badgeDetailBar = document.querySelector('#badge-detail-bar');
+    const badgeDetailStatus = document.querySelector('#badge-detail-status');
     const statPagesCount = document.querySelector('#stat-pages-count');
     const statSparklesCount = document.querySelector('#stat-sparkles-count');
     const statBadgesCount = document.querySelector('#stat-badges-count');
@@ -238,6 +239,7 @@ async function boot() {
     const clearPageDialog = document.querySelector('#clear-page-dialog');
 
     let activeFilter = 'all';
+    let activeBadgeGroup = 'all';
     let currentPage = COLORING_PAGES[0];
     let currentSwatchMode = 'normal';
     let selectedNormal = NORMAL_COLORS[0];
@@ -258,6 +260,18 @@ async function boot() {
         engine.setHighContrastLines(Boolean(settings.highContrastLines));
     }
 
+    // Celebrate newly unlocked Explorer Badges with a golden chime & toast!
+    store.onBadgeUnlocked = (unlockedList) => {
+        if (!unlockedList || unlockedList.length === 0) return;
+        const first = unlockedList[0];
+        playGentleChime('save', store.settings.soundEnabled);
+        showToast(unlockedList.length === 1
+            ? `★ Badge Unlocked: ${first.name}!`
+            : `★ ${unlockedList.length} Badges Unlocked! (${first.name})`);
+        announce(`Badge unlocked: ${first.name}.`);
+    };
+
+    let zoomRecordedForPage = false;
     const engine = new ColoringEngine({
         stageEl: canvasStage,
         viewportEl: canvasViewport,
@@ -269,12 +283,17 @@ async function boot() {
         },
         onZoomChange(z) {
             btnZoomPill.textContent = z > 1.02 ? `${z.toFixed(1)}×` : '100%';
+            if (z > 1.2 && !zoomRecordedForPage) {
+                zoomRecordedForPage = true;
+                store.recordHabit('zoom');
+            }
         },
-        async onAction({ actionType, swatchId, swatchMode }) {
+        async onAction({ actionType, toolId, swatchId, swatchMode }) {
             playGentleChime(swatchMode === 'glitter' ? 'glitter' : 'fill', store.settings.soundEnabled);
             await store.recordAction({
                 pageId: currentPage.id,
                 actionType,
+                toolId,
                 swatchId,
                 swatchMode
             });
@@ -311,6 +330,8 @@ async function boot() {
         const fullUrl = engine.exportCompositeDataUrl(1);
         const result = await savePhotoToDevice(fullUrl, `starbeard-${currentPage.id}.png`, currentPage.title);
         if (result !== 'cancelled') {
+            await store.recordHabit('photo');
+            updateBadgesView();
             playGentleChime('save', store.settings.soundEnabled);
             showToast(result === 'shared' ? '✓ Photo Ready to Save!' : '⬇ Photo Downloaded!');
             announce(`Saved photo of ${currentPage.title}.`);
@@ -335,27 +356,98 @@ async function boot() {
         }
     }
 
+    function openBadgeDetail(badge) {
+        const tierMeta = BADGE_TIERS[badge.tier] || BADGE_TIERS.bronze;
+        const progressRatio = badge.earned ? 1 : Math.max(0, Math.min(0.99, (badge.pct || 0) / 100));
+        badgeDetailImg.src = badge.art;
+        badgeDetailImg.alt = badge.name;
+        badgeDetailImg.classList.toggle('is-locked', !badge.earned);
+        badgeDetailHero?.style.setProperty('--badge-progress', progressRatio.toFixed(3));
+        badgeDetailHero?.classList.toggle('is-locked', !badge.earned);
+        badgeDetailHero?.classList.toggle('is-in-progress', !badge.earned && progressRatio > 0);
+        badgeDetailHero?.classList.toggle('is-earned', Boolean(badge.earned));
+        badgeDetailTier.textContent = tierMeta.label;
+        badgeDetailTier.className = `badge-tier-pill tier-${badge.tier}`;
+        badgeDetailTitle.textContent = badge.name;
+        badgeDetailHow.textContent = badge.earned
+            ? badge.howToEarn
+            : `How to earn: ${badge.howToEarn}`;
+        badgeDetailBar.style.width = `${badge.pct}%`;
+        badgeDetailStatus.textContent = badge.earned
+            ? `✓ Earned! (${badge.progressLabel})`
+            : `Locked · ${badge.progressLabel} (${badge.pct}%)`;
+        badgeDetailDialog.showModal();
+    }
+
+    function renderBadgeGroupTabs() {
+        if (!badgeGroupTabs) return;
+        const frag = document.createDocumentFragment();
+        for (const grp of BADGE_GROUPS) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'badge-group-pill';
+            btn.textContent = grp.label;
+            btn.setAttribute('aria-pressed', activeBadgeGroup === grp.id ? 'true' : 'false');
+            btn.addEventListener('click', () => {
+                activeBadgeGroup = grp.id;
+                updateBadgesView();
+            });
+            frag.append(btn);
+        }
+        badgeGroupTabs.replaceChildren(frag);
+    }
+
     function updateBadgesView() {
         const savedCount = (store.stats.pagesSaved || []).length;
-        const earned = new Set(store.stats.badges || []);
+        const evalRes = store.getBadgeEvaluation();
+        const earnedCount = evalRes.details.filter((d) => d.earned).length;
         statPagesCount.textContent = String(savedCount);
         statSparklesCount.textContent = String((store.stats.glitterUses || 0) + (store.stats.textureUses || 0));
-        statBadgesCount.textContent = `${earned.size}/${BADGE_META.length}`;
+        statBadgesCount.textContent = `${earnedCount}/${EXPLORER_BADGES.length}`;
         updateOfflinePillText();
 
-        badgesList.replaceChildren();
-        for (const b of BADGE_META) {
+        const badgesTab = shelfTabs.find((t) => t.dataset.filter === 'badges');
+        if (badgesTab) badgesTab.textContent = `Badges (${earnedCount}/${EXPLORER_BADGES.length})`;
+
+        renderBadgeGroupTabs();
+
+        const visible = activeBadgeGroup === 'all'
+            ? evalRes.details
+            : evalRes.details.filter((b) => b.group === activeBadgeGroup);
+
+        // Sort unlocked badges first within the selected group, preserving natural order within each state
+        const sorted = [...visible].sort((a, b) => Number(b.earned) - Number(a.earned));
+
+        const lockIconSvg = '<svg class="badge-lock-icon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+        const frag = document.createDocumentFragment();
+        for (const b of sorted) {
+            const tierMeta = BADGE_TIERS[b.tier] || BADGE_TIERS.bronze;
+            const progressRatio = b.earned ? 1 : Math.max(0, Math.min(0.99, (b.pct || 0) / 100));
             const li = document.createElement('li');
-            li.className = earned.has(b.id) ? 'badge-card is-earned' : 'badge-card';
+            const stateClass = b.earned
+                ? 'is-earned'
+                : (progressRatio > 0 ? 'is-locked is-in-progress' : 'is-locked');
+            li.className = `badge-medal-card tier-${b.tier} ${stateClass}`;
+            li.style.setProperty('--badge-progress', progressRatio.toFixed(3));
+            const statusText = b.earned ? `Earned (${b.progressLabel})` : `Locked, ${b.progressLabel} (${b.pct}%)`;
             li.innerHTML = `
-                <span class="badge-icon-orb" aria-hidden="true">${b.icon}</span>
-                <div>
-                    <strong>${b.label}</strong>
-                    <small>${b.desc}</small>
-                </div>
+                <button type="button" class="badge-medal-btn" aria-label="${b.name} (${statusText}): ${b.howToEarn}">
+                    <div class="badge-medal-top">
+                        <img src="${b.art}" alt="" width="68" height="68" class="badge-medal-img" loading="lazy" aria-hidden="true">
+                        <span class="badge-tier-pill tier-${b.tier}">${tierMeta.label}</span>
+                    </div>
+                    <strong class="badge-medal-name">${b.name}</strong>
+                    <p class="badge-medal-how">${b.howToEarn}</p>
+                    <div class="badge-bar-track" aria-hidden="true">
+                        <div class="badge-bar-fill" style="width:${b.pct}%"></div>
+                    </div>
+                    <span class="badge-medal-progress">${b.earned ? '✓ Earned' : `${lockIconSvg}<span>Locked · ${b.progressLabel}</span>`}</span>
+                </button>
             `;
-            badgesList.append(li);
+            li.querySelector('button').addEventListener('click', () => openBadgeDetail(b));
+            frag.append(li);
         }
+        badgesList.replaceChildren(frag);
     }
 
     function renderShelf() {
@@ -411,6 +503,7 @@ async function boot() {
     async function openPage(pageId) {
         const found = COLORING_PAGES.find((p) => p.id === pageId) || COLORING_PAGES[0];
         currentPage = found;
+        zoomRecordedForPage = false;
         refPeekImg.src = found.refSrc;
         refPeekCard.hidden = true;
         btnRefPeek.setAttribute('aria-pressed', 'false');
@@ -595,6 +688,8 @@ async function boot() {
             const fullUrl = await buildFullResPhotoFromSaved(page, rec);
             const result = await savePhotoToDevice(fullUrl, `starbeard-${page.id}.png`, page.title);
             if (result !== 'cancelled') {
+                await store.recordHabit('photo');
+                updateBadgesView();
                 playGentleChime('save', store.settings.soundEnabled);
                 announce(`Saved photo of ${page.title}.`);
             }
@@ -619,6 +714,7 @@ async function boot() {
     btnUndo.addEventListener('click', () => {
         if (btnUndo.getAttribute('aria-disabled') === 'true') return;
         if (engine.undo()) {
+            store.recordHabit('undo');
             scheduleAutoSave();
             announce('Undid step.');
         }
@@ -646,6 +742,7 @@ async function boot() {
         const show = refPeekCard.hidden;
         refPeekCard.hidden = !show;
         btnRefPeek.setAttribute('aria-pressed', show ? 'true' : 'false');
+        if (show) store.recordHabit('peek');
     });
 
     btnCloseRef.addEventListener('click', () => {
@@ -657,7 +754,9 @@ async function boot() {
     btnSavePhoto.addEventListener('click', () => handleStudioSavePhoto());
 
     btnZenToggle.addEventListener('click', () => {
-        setZenMode(!studioView.classList.contains('is-zen'));
+        const nextZen = !studioView.classList.contains('is-zen');
+        setZenMode(nextZen);
+        if (nextZen) store.recordHabit('zen');
     });
 
     btnRestoreTray.addEventListener('click', () => setZenMode(false));

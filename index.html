@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="arcane-app-id" content="starbeards-coloring">
-    <meta name="description" content="Starbeard's Coloring — 30 illustrated coloring pages from Juliet, Uni, Captain Starbeard, Starling Academy & Admiral Pigeon, with Starwater Glitter Jars, textures, and 100% private DBOPFS on-device saving.">
+    <meta name="description" content="Starbeard's Coloring — 80 illustrated coloring pages across all Starbeard books, characters, starships, places, and magical flora, plus 32 illustrated Explorer Badges, Starwater Glitter Jars, and 100% private DBOPFS on-device saving.">
     <title>Starbeard’s Coloring</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
@@ -34,11 +34,14 @@
         </header>
 
         <nav class="shelf-tabs" aria-label="Coloring book sections">
-            <button type="button" class="shelf-tab" data-filter="all" aria-pressed="true">All 30</button>
-            <button type="button" class="shelf-tab" data-filter="adventures" aria-pressed="false">Juliet &amp; Uni</button>
-            <button type="button" class="shelf-tab" data-filter="academy" aria-pressed="false">Starling Academy</button>
+            <button type="button" class="shelf-tab" data-filter="all" aria-pressed="true">All Pages</button>
+            <button type="button" class="shelf-tab" data-filter="books" aria-pressed="false">Books</button>
+            <button type="button" class="shelf-tab" data-filter="characters" aria-pressed="false">Characters</button>
+            <button type="button" class="shelf-tab" data-filter="vehicles" aria-pressed="false">Vehicles</button>
+            <button type="button" class="shelf-tab" data-filter="places" aria-pressed="false">Places</button>
+            <button type="button" class="shelf-tab" data-filter="flora" aria-pressed="false">Plants &amp; Wonders</button>
+            <button type="button" class="shelf-tab" data-filter="academy" aria-pressed="false">Academy</button>
             <button type="button" class="shelf-tab" data-filter="pigeon" aria-pressed="false">Admiral Pigeon</button>
-            <button type="button" class="shelf-tab" data-filter="worlds" aria-pressed="false">Cosmic Worlds</button>
             <button type="button" class="shelf-tab" data-filter="saved" aria-pressed="false">My Art</button>
             <button type="button" class="shelf-tab" data-filter="badges" aria-pressed="false">Badges</button>
         </nav>
@@ -46,9 +49,13 @@
         <div class="shelf-scroll">
             <div id="page-grid" class="page-grid" aria-live="polite"></div>
 
-            <!-- Badges Panel (shown when "Badges" pill is active) -->
-            <section id="badges-panel" class="badges-panel" hidden aria-label="Explorer Badges and Progress">
+            <!-- Badges Collector Album (32 Illustrated Starbeard Medallions) -->
+            <section id="badges-panel" class="badges-panel" hidden aria-label="Explorer Badges Collector Album">
                 <div class="badge-stats-row">
+                    <div class="mini-stat-card">
+                        <strong id="stat-badges-count">0/32</strong>
+                        <span>Badges Earned</span>
+                    </div>
                     <div class="mini-stat-card">
                         <strong id="stat-pages-count">0</strong>
                         <span>Saved Art</span>
@@ -57,12 +64,9 @@
                         <strong id="stat-sparkles-count">0</strong>
                         <span>Glitter &amp; Textures</span>
                     </div>
-                    <div class="mini-stat-card">
-                        <strong id="stat-badges-count">0/6</strong>
-                        <span>Badges</span>
-                    </div>
                 </div>
-                <ul id="badges-list" class="badges-grid"></ul>
+                <div id="badge-group-tabs" class="badge-group-tabs" role="tablist" aria-label="Badge categories"></div>
+                <ul id="badges-list" class="badges-album-grid"></ul>
             </section>
         </div>
 
@@ -215,6 +219,24 @@
             <button type="button" id="btn-banner-dismiss" class="update-btn-ghost" aria-label="Dismiss update notice">Later</button>
         </div>
     </aside>
+
+    <!-- ==================== BADGE INSPECTOR SHEET ==================== -->
+    <dialog id="badge-detail-dialog" class="sheet-dialog badge-detail-sheet" closedby="any" aria-labelledby="badge-detail-title">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="badge-detail-hero">
+            <img id="badge-detail-img" src="" alt="" width="144" height="144" class="badge-detail-art">
+            <span id="badge-detail-tier" class="badge-tier-pill">Bronze Star</span>
+            <h1 id="badge-detail-title">Explorer Badge</h1>
+            <p id="badge-detail-how" class="sheet-subtitle"></p>
+            <div class="badge-detail-progress">
+                <div class="badge-bar-track"><div id="badge-detail-bar" class="badge-bar-fill"></div></div>
+                <strong id="badge-detail-status">0 / 1</strong>
+            </div>
+        </div>
+        <form method="dialog" class="sheet-footer">
+            <button type="submit" class="sheet-close-btn" autofocus>Awesome!</button>
+        </form>
+    </dialog>
 
     <!-- ==================== MORE PAGE ACTIONS SHEET ==================== -->
     <dialog id="page-actions-dialog" class="sheet-dialog" closedby="any" aria-labelledby="page-actions-title">

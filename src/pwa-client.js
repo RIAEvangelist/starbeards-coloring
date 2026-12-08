@@ -2,7 +2,7 @@
 // Ported from arcane-os/browser-runtime/pwa.mjs + pwa-install.mjs:
 // - Registers ./sw.js with updateViaCache: 'none'
 // - Coordinates DBOPFS-backed `lastChecked` revalidation under navigator.locks (15-min cooldown, zero polling timers)
-// - Requests persistent storage (`navigator.storage.persist()`) so Android/Chrome keeps all 30 pages across days offline
+// - Requests persistent storage (`navigator.storage.persist()`) so Android/Chrome keeps all coloring pages across days offline
 // - Reports live verified offline cache readiness (pages + total files) and non-disruptive update notifications
 
 export function initPwaClient({ store, workerUrl = './sw.js', scope = './' } = {}) {

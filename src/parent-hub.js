@@ -1,4 +1,5 @@
 // Parents & Teachers Gate + Concept C Native Privacy Sheet + Live DBOPFS Meter.
+import { COLORING_PAGES } from './pages.js';
 
 function formatBytes(bytes) {
     if (bytes === null || bytes === undefined) return 'Local OPFS';
@@ -108,7 +109,7 @@ export function createParentHub({ store, pwa, onSettingsChange, onDataCleared, b
             const netLabel = pwaState.online ? 'Online' : 'Offline';
             diagOfflineMeta.textContent = `${versionTag} · ${netLabel} · Last check: ${checkedLabel}`;
         } else if (pwaState.status === 'installing') {
-            diagOfflinePages.textContent = 'Caching all 30 coloring pages for offline play…';
+            diagOfflinePages.textContent = `Caching all ${COLORING_PAGES.length} coloring pages for offline play…`;
             diagOfflineMeta.textContent = 'Downloading coloring pages & Starling Academy tools in background';
         } else if (pwaState.status === 'unsupported') {
             diagOfflinePages.textContent = 'Offline Service Worker unavailable in this preview';
