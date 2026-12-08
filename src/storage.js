@@ -31,6 +31,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     largeControls: false,
     reducedMotion: false,
     soundEnabled: true,
+    musicEnabled: true,
     brushSize: 22,
     lastPageId: '01-three-little-planets'
 });
@@ -158,6 +159,20 @@ export class LocalColoringStore {
         this.settings = { ...this.settings, ...patch };
         await this.db.set('notes', 'settings.json', this.settings);
         return this.settings;
+    }
+
+    async loadMusicState() {
+        return this.#safeGet('notes', 'music-state.json');
+    }
+
+    async saveMusicState(musicState) {
+        if (!musicState || typeof musicState !== 'object') return null;
+        try {
+            await this.db.set('notes', 'music-state.json', musicState);
+        } catch {
+            // Keep silent if OPFS is mid-teardown; localStorage mirror already has the state
+        }
+        return musicState;
     }
 
     async recordAction({ pageId, actionType, toolId, swatchId, swatchMode }) {

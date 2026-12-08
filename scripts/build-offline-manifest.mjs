@@ -26,6 +26,7 @@ const INCLUDE_FILES = [
     'src/app.js',
     'src/badges.js',
     'src/coloring-engine.js',
+    'src/music-player.js',
     'src/pages.js',
     'src/palettes.js',
     'src/parent-hub.js',
@@ -40,7 +41,8 @@ const INCLUDE_FILES = [
 const INCLUDE_DIRS = [
     'assets/icons',
     'assets/ui',
-    'assets/badges'
+    'assets/badges',
+    'assets/music'
 ];
 
 function walkDirFiles(relDir) {
@@ -723,12 +725,57 @@ function installPwaWorker(manifest) {
         return { response: resourceResponse(await job.result), done: job.done };
     }
 
+    async function serveRangeResponse(request, url) {
+        await restored;
+        const cached = await findCachedResource(url);
+        if (!cached.response) {
+            return fetch(request);
+        }
+        const rangeHeader = request.headers.get('range') || '';
+        const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+        if (!match) {
+            return cached.response.clone();
+        }
+        const buf = await cached.response.clone().arrayBuffer();
+        const total = buf.byteLength;
+        let start = match[1] === '' ? 0 : Number.parseInt(match[1], 10);
+        let end = match[2] === '' ? total - 1 : Number.parseInt(match[2], 10);
+        if (match[1] === '' && match[2] !== '') {
+            const suffix = Number.parseInt(match[2], 10);
+            start = Math.max(0, total - suffix);
+            end = total - 1;
+        }
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= total || start > end) {
+            return new Response(null, {
+                status: 416,
+                headers: { 'Content-Range': `bytes */${total}` }
+            });
+        }
+        end = Math.min(end, total - 1);
+        const sliced = buf.slice(start, end + 1);
+        const headers = new Headers(cached.response.headers);
+        headers.set('Content-Range', `bytes ${start}-${end}/${total}`);
+        headers.set('Content-Length', String(sliced.byteLength));
+        headers.set('Accept-Ranges', 'bytes');
+        return new Response(sliced, {
+            status: 206,
+            statusText: 'Partial Content',
+            headers
+        });
+    }
+
     function onFetch(event) {
         const request = event.request;
-        if (request.method !== 'GET' || request.headers.has('range')) {
+        if (request.method !== 'GET') {
             return;
         }
         const url = cacheUrl(request.url);
+        if (request.headers.has('range')) {
+            if (new URL(url).origin === scopeOrigin && ownedUrls.has(url)) {
+                event.respondWith(serveRangeResponse(request, url));
+            }
+            return;
+        }
         if (new URL(url).origin !== scopeOrigin && !ownedUrls.has(url)) {
             return;
         }

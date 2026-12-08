@@ -25,7 +25,7 @@ function formatRelativeTime(timestampMs) {
     return `${Math.floor(diffSec / 86400)}d ago`;
 }
 
-export function createParentHub({ store, pwa, onSettingsChange, onDataCleared, beforeUpdateReload, announce }) {
+export function createParentHub({ store, pwa, musicPlayer, onSettingsChange, onDataCleared, beforeUpdateReload, announce }) {
     const gateDialog = document.querySelector('#parent-gate-dialog');
     const gatePrompt = document.querySelector('#parent-gate-prompt');
     const gateInput = document.querySelector('#parent-gate-answer');
@@ -51,6 +51,7 @@ export function createParentHub({ store, pwa, onSettingsChange, onDataCleared, b
     const chkLarge = document.querySelector('#setting-large-controls');
     const chkMotion = document.querySelector('#setting-reduced-motion');
     const chkSound = document.querySelector('#setting-sound');
+    const chkMusic = document.querySelector('#setting-music');
 
     const btnExportStats = document.querySelector('#btn-export-local-stats');
     const btnRequestClear = document.querySelector('#btn-request-clear-local');
@@ -86,6 +87,11 @@ export function createParentHub({ store, pwa, onSettingsChange, onDataCleared, b
         chkLarge.checked = Boolean(store.settings.largeControls);
         chkMotion.checked = Boolean(store.settings.reducedMotion);
         chkSound.checked = Boolean(store.settings.soundEnabled);
+        if (chkMusic) {
+            chkMusic.checked = musicPlayer
+                ? Boolean(musicPlayer.isPlaying || musicPlayer.wantsPlayback)
+                : Boolean(store.settings.musicEnabled !== false);
+        }
 
         if (pwa) {
             await pwa.refreshOfflineStatus();
@@ -160,6 +166,12 @@ export function createParentHub({ store, pwa, onSettingsChange, onDataCleared, b
             onSettingsChange(store.settings);
             announce('Preference updated locally.');
         });
+    });
+
+    chkMusic?.addEventListener('change', async () => {
+        await store.saveSettings({ musicEnabled: chkMusic.checked });
+        musicPlayer?.setEnabledFromParentHub(chkMusic.checked);
+        announce(chkMusic.checked ? 'Background music turned on.' : 'Background music paused.');
     });
 
     btnExportStats.addEventListener('click', () => {

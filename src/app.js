@@ -9,6 +9,7 @@ import { ColoringEngine } from './coloring-engine.js';
 import { LocalColoringStore } from './storage.js';
 import { createParentHub } from './parent-hub.js';
 import { initPwaClient } from './pwa-client.js';
+import { createMusicPlayer } from './music-player.js';
 
 const BRUSH_DOTS = [
     { label: 'Fine', px: 10, dot: 7 },
@@ -55,6 +56,48 @@ function installToolbarFocusgroupFallback() {
                 currentItems[next].focus();
             }
         });
+    }
+}
+
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+}
+
+function showAnimatedElement(el) {
+    if (!el) return;
+    el.removeAttribute('data-closing');
+    el.hidden = false;
+}
+
+async function hideAnimatedElement(el) {
+    if (!el || el.hidden || el.hasAttribute('data-closing')) return;
+    if (canTransitionDisplay()) {
+        el.hidden = true;
+        return;
+    }
+    el.setAttribute('data-closing', '');
+    const animations = el.getAnimations ? el.getAnimations() : [];
+    if (animations.length > 0) {
+        await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 1000))
+        ]);
+    }
+    if (el.hasAttribute('data-closing')) {
+        el.removeAttribute('data-closing');
+        el.hidden = true;
     }
 }
 
@@ -194,6 +237,7 @@ async function boot() {
     const statSparklesCount = document.querySelector('#stat-sparkles-count');
     const statBadgesCount = document.querySelector('#stat-badges-count');
     const statStorageBadge = document.querySelector('#stat-storage-badge');
+    const floatingOfflineWrap = document.querySelector('#floating-offline-wrap');
     const btnParentHome = document.querySelector('#btn-parent-home');
     const btnOfflinePill = document.querySelector('#btn-offline-pill');
     const pwaUpdateBanner = document.querySelector('#pwa-update-banner');
@@ -340,20 +384,25 @@ async function boot() {
 
     function updateOfflinePillText() {
         const off = latestPwaState?.offlineStatus;
-        const isOffline = latestPwaState?.online === false;
         if (off && off.allReady) {
-            statStorageBadge.textContent = isOffline
-                ? `Offline Mode · All ${off.totalPages} Pages Ready`
-                : `Offline Ready · All ${off.totalPages} Pages Saved`;
-        } else if (off && off.totalPages > 0) {
-            statStorageBadge.textContent = `Caching Offline (${off.cachedPages}/${off.totalPages} Pages)…`;
-        } else if (latestPwaState?.status === 'installing') {
-            statStorageBadge.textContent = `Saving All ${COLORING_PAGES.length} Pages Offline…`;
-        } else {
-            statStorageBadge.textContent = store.engine.includes('DBOPFS')
-                ? 'Offline · Saved on Device (DBOPFS)'
-                : 'Offline · Saved on Device';
+            shelfView?.classList.remove('has-offline-pill');
+            hideAnimatedElement(floatingOfflineWrap);
+            return;
         }
+        if (off && off.totalPages > 0) {
+            statStorageBadge.textContent = `Caching Offline (${off.cachedPages}/${off.totalPages} Pages)…`;
+            shelfView?.classList.add('has-offline-pill');
+            showAnimatedElement(floatingOfflineWrap);
+            return;
+        }
+        if (latestPwaState?.status === 'installing') {
+            statStorageBadge.textContent = `Saving All ${COLORING_PAGES.length} Pages Offline…`;
+            shelfView?.classList.add('has-offline-pill');
+            showAnimatedElement(floatingOfflineWrap);
+            return;
+        }
+        shelfView?.classList.remove('has-offline-pill');
+        hideAnimatedElement(floatingOfflineWrap);
     }
 
     function openBadgeDetail(badge) {
@@ -814,23 +863,41 @@ async function boot() {
 
     const pwa = initPwaClient({ store });
 
+    const musicPlayer = await createMusicPlayer({
+        store,
+        announce,
+        onPlayStateChange({ enabled }) {
+            if (store.settings.musicEnabled !== enabled) {
+                store.saveSettings({ musicEnabled: enabled });
+            }
+        }
+    });
+
     const parentHub = createParentHub({
         store,
         pwa,
+        musicPlayer,
         onSettingsChange(settings) { applySettings(settings); },
         async onDataCleared() {
+            musicPlayer.resetAll();
             engine.clearPaper(false);
             if (currentPage && !studioView.hidden) await engine.loadPage(currentPage, null);
             renderShelf();
             updateBadgesView();
         },
-        beforeUpdateReload: () => (!studioView.hidden ? persistCurrentPage(false) : Promise.resolve()),
+        beforeUpdateReload: () => {
+            musicPlayer.flushNow();
+            return !studioView.hidden ? persistCurrentPage(false) : Promise.resolve();
+        },
         announce
     });
 
     btnBannerUpdate.addEventListener('click', () => {
         pwa.applyUpdate({
-            beforeReload: () => (!studioView.hidden ? persistCurrentPage(false) : Promise.resolve())
+            beforeReload: () => {
+                musicPlayer.flushNow();
+                return !studioView.hidden ? persistCurrentPage(false) : Promise.resolve();
+            }
         });
     });
 

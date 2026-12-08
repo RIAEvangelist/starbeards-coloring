@@ -24,13 +24,26 @@
                 <img src="./assets/ui/starbeard-compass.png" alt="" width="44" height="44" class="brand-compass" aria-hidden="true">
                 <h1>Starbeard’s Coloring</h1>
             </div>
-            <button type="button" id="btn-parent-home" class="shield-icon-btn" aria-label="Parents and Teachers Privacy Hub" title="Parents & Teachers">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z"/>
-                    <rect x="9.5" y="10.5" width="5" height="4" rx="1"/>
-                    <path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/>
-                </svg>
-            </button>
+            <div class="app-top-actions">
+                <button type="button" id="btn-music-home" class="music-pill-btn" aria-label="Open Background Music Player and Track List" title="Background Music">
+                    <span class="music-btn-icon" aria-hidden="true">
+                        <svg class="music-note-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        <span class="mini-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                    </span>
+                    <span id="music-home-label" class="music-pill-label">Music</span>
+                </button>
+                <button type="button" id="btn-parent-home" class="shield-icon-btn" aria-label="Parents and Teachers Privacy Hub" title="Parents & Teachers">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z"/>
+                        <rect x="9.5" y="10.5" width="5" height="4" rx="1"/>
+                        <path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/>
+                    </svg>
+                </button>
+            </div>
         </header>
 
         <nav class="shelf-tabs" aria-label="Coloring book sections">
@@ -70,11 +83,11 @@
             </section>
         </div>
 
-        <!-- Subtle Floating Offline Sandbox Pill -->
-        <div class="floating-offline-wrap">
-            <button type="button" id="btn-offline-pill" class="offline-pill" aria-label="Offline and saved privately on this device. Open Parents and Teachers details.">
+        <!-- Subtle Floating Offline Caching Pill (auto-hides once all pages are cached offline) -->
+        <div id="floating-offline-wrap" class="floating-offline-wrap" hidden>
+            <button type="button" id="btn-offline-pill" class="offline-pill" aria-label="Offline caching status. Open Parents and Teachers details.">
                 <span class="offline-dot" aria-hidden="true"></span>
-                <span id="stat-storage-badge">Offline · Saved on Device</span>
+                <span id="stat-storage-badge">Saving Pages Offline…</span>
             </button>
         </div>
     </main>
@@ -109,6 +122,17 @@
 
                 <button type="button" id="btn-save-photo" class="float-btn is-teal" aria-label="Save Photo or Download PNG" title="Save Photo / Download PNG">
                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+                </button>
+
+                <button type="button" id="btn-music-studio" class="float-btn is-music" aria-pressed="false" aria-label="Open Background Music Player and Track List" title="Background Music">
+                    <span class="music-btn-icon" aria-hidden="true">
+                        <svg class="music-note-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        <span class="mini-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                    </span>
                 </button>
 
                 <button type="button" id="btn-more-actions" class="float-btn" aria-label="More page options" title="Clear or Parents Hub">
@@ -220,6 +244,100 @@
         </div>
     </aside>
 
+    <!-- ==================== BACKGROUND MUSIC PLAYER & TRACK LIST ==================== -->
+    <dialog id="music-player-dialog" class="sheet-dialog music-sheet" closedby="any" aria-labelledby="music-sheet-title">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="music-sheet-top">
+            <h1 id="music-sheet-title">Starbeard Radio</h1>
+            <form method="dialog">
+                <button type="submit" class="pill-btn pill-sm">Done</button>
+            </form>
+        </div>
+
+        <div class="music-now-card">
+            <div class="music-art-wrap">
+                <img id="music-now-art" src="./assets/pages/refs/71-place-home-porch-ref.jpg" alt="" width="76" height="76" class="music-now-art">
+                <span id="music-now-eq" class="mini-eq music-art-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+            <div class="music-now-info">
+                <span id="music-now-status" class="music-status-pill">Ready</span>
+                <strong id="music-now-title" class="music-now-title">Starbeard’s Home</strong>
+                <p id="music-now-subtitle" class="music-now-subtitle">Book Shelf Theme</p>
+            </div>
+        </div>
+
+        <div class="music-seek-block">
+            <label for="music-seek-slider" class="visually-hidden">Track position</label>
+            <input id="music-seek-slider" class="music-range" type="range" min="0" max="194" step="1" value="0">
+            <div class="music-time-row">
+                <span id="music-time-elapsed">0:00</span>
+                <span id="music-time-duration">3:14</span>
+            </div>
+        </div>
+
+        <div class="music-transport" role="group" aria-label="Playback controls">
+            <button type="button" id="btn-music-shuffle" class="music-ctrl-btn" aria-pressed="false" aria-label="Shuffle track list" title="Shuffle">
+                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 3 21 3 21 8"/>
+                    <line x1="4" y1="20" x2="21" y2="3"/>
+                    <polyline points="21 16 21 21 16 21"/>
+                    <line x1="15" y1="15" x2="21" y2="21"/>
+                    <line x1="4" y1="4" x2="9" y2="9"/>
+                </svg>
+            </button>
+            <button type="button" id="btn-music-prev" class="music-ctrl-btn" aria-label="Previous track" title="Previous">
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor">
+                    <rect x="5" y="5" width="2.6" height="14" rx="1.2"/>
+                    <path d="M18.4 5.6a1 1 0 0 0-1.56-.83l-8.4 6.4a1 1 0 0 0 0 1.66l8.4 6.4a1 1 0 0 0 1.56-.83V5.6z"/>
+                </svg>
+            </button>
+            <button type="button" id="btn-music-play-pause" class="music-play-btn" aria-label="Play background music" title="Play" autofocus>
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor">
+                    <path d="M7.5 4.8a1 1 0 0 1 1.52-.85l10.6 7.2a1 1 0 0 1 0 1.7l-10.6 7.2A1 1 0 0 1 7.5 19.2V4.8z"/>
+                </svg>
+            </button>
+            <button type="button" id="btn-music-next" class="music-ctrl-btn" aria-label="Next track" title="Next">
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor">
+                    <rect x="16.4" y="5" width="2.6" height="14" rx="1.2"/>
+                    <path d="M5.6 5.6a1 1 0 0 1 1.56-.83l8.4 6.4a1 1 0 0 1 0 1.66l-8.4 6.4A1 1 0 0 1 5.6 18.4V5.6z"/>
+                </svg>
+            </button>
+            <button type="button" id="btn-music-repeat" class="music-ctrl-btn" aria-pressed="false" aria-label="Loop all tracks" title="Loop Track List">
+                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"/>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                    <polyline points="7 23 3 19 7 15"/>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+                <span class="repeat-one-badge" aria-hidden="true">1</span>
+            </button>
+        </div>
+
+        <div class="music-volume-row">
+            <button type="button" id="btn-music-mute" class="music-mute-btn" aria-pressed="false" aria-label="Mute background music" title="Mute / Unmute">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                    <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+                </svg>
+            </button>
+            <label for="music-volume-slider" class="visually-hidden">Background music volume</label>
+            <input id="music-volume-slider" class="music-range music-volume-range" type="range" min="0" max="100" step="1" value="22">
+            <span id="music-volume-value" class="music-volume-val">22%</span>
+        </div>
+
+        <section class="music-queue-section" aria-labelledby="music-queue-heading">
+            <div class="music-queue-head">
+                <div>
+                    <h2 id="music-queue-heading">Current Track List</h2>
+                    <span id="music-track-list-summary" class="music-queue-sub">Track 1 of 11</span>
+                </div>
+                <span id="music-order-pill" class="music-order-pill">Story Order</span>
+            </div>
+            <ol id="music-track-list" class="music-track-list" role="list"></ol>
+        </section>
+    </dialog>
+
     <!-- ==================== BADGE INSPECTOR SHEET ==================== -->
     <dialog id="badge-detail-dialog" class="sheet-dialog badge-detail-sheet" closedby="any" aria-labelledby="badge-detail-title">
         <div class="sheet-handle" aria-hidden="true"></div>
@@ -247,6 +365,10 @@
             <button type="button" id="btn-download-png" class="sheet-row-btn is-primary" autofocus>
                 <span>Save Photo / Download PNG</span>
                 <span aria-hidden="true">⬇</span>
+            </button>
+            <button type="button" id="btn-music-options" class="sheet-row-btn">
+                <span>Background Music &amp; Track List</span>
+                <span aria-hidden="true">♪</span>
             </button>
             <button type="button" id="btn-parent-studio" class="sheet-row-btn">
                 <span>Parents &amp; Teachers Privacy Hub</span>
@@ -345,6 +467,13 @@
                         <small>Soft local chimes on fills &amp; saves</small>
                     </span>
                     <input type="checkbox" id="setting-sound" class="native-switch">
+                </label>
+                <label class="switch-row">
+                    <span>
+                        <strong>Background Music</strong>
+                        <small>Starbeard soundtrack · always resumes where it left off</small>
+                    </span>
+                    <input type="checkbox" id="setting-music" class="native-switch">
                 </label>
             </section>
 
