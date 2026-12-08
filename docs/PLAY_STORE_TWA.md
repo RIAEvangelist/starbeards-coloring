@@ -12,8 +12,13 @@ Starbeard's Coloring uses the **Arcane OS offline-inventory and conditional upda
   node scripts/build-offline-manifest.mjs
   ```
 
-## 2. Host the PWA over HTTPS
-Publish this repository over HTTPS (for example on GitHub Pages or a custom domain such as `https://starbeards-coloring.thewizardnexus.com/`).
+## 2. Automated GitHub Pages Releases (Push to `main` = Live Update)
+Every push to `main` triggers `.github/workflows/deploy-pages.yml`, which automatically:
+1. Runs `node scripts/build-offline-manifest.mjs` to rebuild `offline-manifest.json` and `sw.js` with the fresh SHA-256 content revision and exact `COLORING_PAGES` + badges + assets inventory.
+2. Validates `manifest.webmanifest`, `offline-manifest.json`, `privacy.html`, `.nojekyll`, and `.well-known/assetlinks.json` (and confirms every listed offline asset exists).
+3. Stages only the clean runtime PWA files (preserving `.nojekyll` and `.well-known/assetlinks.json` so Jekyll never strips Digital Asset Links) and deploys directly to **GitHub Pages**.
+
+Enable once in GitHub repo **Settings → Pages → Build and deployment → Source: GitHub Actions**. Once deployed, every installed PWA and Google Play TWA automatically picks up new coloring pages, badges, and fixes via Arcane's `If-Modified-Since` conditional revalidation without needing a Google Play `.aab` resubmission.
 
 Verify before packaging:
 - `manifest.webmanifest` resolves with `200 OK` and valid `192x192`, `512x512`, and `maskable` PNG icons.
