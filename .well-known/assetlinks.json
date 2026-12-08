@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.thewizardnexus.starbeardscoloring",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_GOOGLE_PLAY_APP_SIGNING_SHA256_FINGERPRINT"
+        "B1:FC:2D:31:73:C8:5E:B8:E2:86:AC:7E:4B:2A:B5:E3:71:85:65:BA:89:4F:9C:6D:71:DD:6C:0B:BF:5F:33:13",
+        "35:34:08:7E:8F:CE:7B:F5:EF:52:3D:59:50:3D:D8:6A:3E:FC:65:68:C7:8C:34:B2:20:EF:06:41:74:47:CF:61"
       ]
     }
   }
